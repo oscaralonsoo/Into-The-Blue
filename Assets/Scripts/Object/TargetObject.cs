@@ -42,8 +42,22 @@ namespace IntoTheBlue
         [Tooltip("Segundos que tarda en desaparecer tras ser tocado (para dar tiempo al feedback).")]
         [SerializeField, Min(0f)] private float touchedDestroyDelay = 0.25f;
 
+        [Header("Contacto")]
+        [Tooltip("Radio de contacto en metros con escala 1. Se escala con el tamano del objeto. " +
+                 "Mas grande = mas facil de tocar.")]
+        [SerializeField, Min(0.01f)] private float touchRadius = 0.15f;
+
         // ---- Lectura publica ----
         public ObjectState State { get; private set; } = ObjectState.Approaching;
+
+        /// <summary>Multiplicador de velocidad de esta especie. El spawner lo usa para calcular cuanto tarda en llegar.</summary>
+        public float SpeedMultiplier => speedMultiplier;
+
+        /// <summary>Radio de contacto que tendra con un tamano base dado. Sirve para el prefab, antes de instanciarlo.</summary>
+        public float RadiusForBaseScale(float baseScale) => touchRadius * baseScale * scale;
+
+        /// <summary>Radio de contacto actual (ya con el tamano real de esta instancia).</summary>
+        public float CurrentTouchRadius => touchRadius * fullScale.x;
 
         /// <summary>Altura objetivo normalizada (0-1) que se le pidio al paciente. Para las metricas.</summary>
         public float TargetHeight { get; private set; }
@@ -157,6 +171,7 @@ namespace IntoTheBlue
                     break;
 
                 case ObjectState.Missed:
+                    // Sin aviso negativo: se queda donde esta y se desvanece (encoge) suavemente.
                     fadeTimer += dt;
                     float t = Mathf.Clamp01(fadeTimer / missFadeSeconds);
                     transform.localScale = fullScale * (1f - t * t * (3f - 2f * t));

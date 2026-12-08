@@ -33,6 +33,9 @@ namespace IntoTheBlue
 
         public bool IsCalibrated { get; private set; }
 
+        /// <summary>Radio de la cabeza. TouchDetector lo usa para el contacto del modo A.</summary>
+        public float HeadRadius => headRadius;
+
         /// <summary>Rango medido en esta sesion. null hasta que termina la calibracion.</summary>
         public CalibrationData Data { get; private set; }
 
