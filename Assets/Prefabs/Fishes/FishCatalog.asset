@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: FishCatalog
   m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.FishCatalog
   prefabs:
-  - {fileID: 6105582469392373518, guid: d99702d98382f384fa1ae689b6f75841, type: 3}
+  - {fileID: 6105582469392373518, guid: 019ab39eef7e8d247a93e9f31c7e6a17, type: 3}

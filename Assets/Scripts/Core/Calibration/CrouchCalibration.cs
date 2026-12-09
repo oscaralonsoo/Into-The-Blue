@@ -12,11 +12,11 @@ public class CrouchCalibration : MonoBehaviour
     [SerializeField] TMP_Text instructions;
 
     [Header("Detection")]
-    [SerializeField] bool startOnPlay = true;
+    [SerializeField] bool startOnPlay = false;
     [SerializeField] float minStandingHeight = 1.0f;
     [SerializeField] float holdSeconds = 1.5f;
     [SerializeField] float stillTolerance = 0.03f;
-    [SerializeField] float minDrop = 0.08f;
+    [SerializeField] float minDrop = 0.10f;
     [SerializeField] float returnTolerance = 0.08f;
 
     [Header("Difficulty")]
