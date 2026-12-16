@@ -130,6 +130,7 @@ namespace IntoTheBlue
             if (!IsRunning) return;
 
             StopCoroutine(runner);
+            if (State == SessionState.Calibrating) calibration.Cancel();
             Finish(false);
         }
 

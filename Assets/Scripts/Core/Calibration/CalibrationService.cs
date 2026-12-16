@@ -69,6 +69,14 @@ namespace IntoTheBlue
             else BeginHands(config);
         }
 
+        /// <summary>Detiene la calibracion en curso, por ejemplo si la sesion se termina antes.</summary>
+        public void Cancel()
+        {
+            Cleanup();
+            if (headCalibration != null) headCalibration.enabled = false;
+            if (handCalibration != null) handCalibration.enabled = false;
+        }
+
         /// <summary>Para probar en el editor sin gafas ni calibracion.</summary>
         public void UseDefault(GameConfig config)
         {
@@ -128,28 +136,45 @@ namespace IntoTheBlue
             float low = xrOrigin.transform.TransformPoint(new Vector3(0f, headCalibration.LowestHeight, 0f)).y;
             float high = xrOrigin.transform.TransformPoint(new Vector3(0f, headCalibration.StandingHeight, 0f)).y;
 
+            var data = new CalibrationData(low, high, high);
+            if (!data.IsValid)
+            {
+                WarnRepeat(data);
+                headCalibration.StartCalibration();
+                return;
+            }
+
             headCalibration.enabled = false;
-            Finish(new CalibrationData(low, high));
+            Finish(data);
         }
 
         private void OnHandCalibrated()
         {
             // RestY y LowY de HandCalibration ya estan en altura de mundo.
-            var data = new CalibrationData(handCalibration.LowY, handCalibration.RestY);
+            var data = new CalibrationData(
+                handCalibration.LowY, handCalibration.RestY, handCalibration.StandingHeadY);
+            if (!data.IsValid)
+            {
+                WarnRepeat(data);
+                handCalibration.Begin();
+                return;
+            }
 
             handCalibration.enabled = false;
             Finish(data);
         }
 
+        /// <summary>Rango demasiado pequeno para jugar: el calibrador vuelve a empezar desde el primer paso.</summary>
+        private static void WarnRepeat(CalibrationData data) =>
+            UnityEngine.Debug.LogWarning(
+                $"[CalibrationService] Rango muy pequeno ({data.highY - data.lowY:F2} m). Se repite la calibracion.");
+
         private void Finish(CalibrationData data)
         {
-            if (!data.IsValid)
-                UnityEngine.Debug.LogWarning(
-                    $"[CalibrationService] Rango muy pequeno ({data.highY - data.lowY:F2} m). Conviene repetir la calibracion.");
-
             Data = data;
             IsCalibrated = true;
-            UnityEngine.Debug.Log($"[CalibrationService] Rango: {data.lowY:F2} m .. {data.highY:F2} m");
+            UnityEngine.Debug.Log(
+                $"[CalibrationService] Rango: {data.lowY:F2} m .. {data.highY:F2} m. Cabeza de pie: {data.standingHeadY:F2} m");
             OnCalibrated?.Invoke(data);
         }
 

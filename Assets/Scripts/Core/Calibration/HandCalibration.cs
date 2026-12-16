@@ -28,6 +28,9 @@ public class HandCalibration : MonoBehaviour
     public float HighY { get; private set; }
     public float LowY { get; private set; }
 
+    /// <summary>Altura de la cabeza (mundo) medida de pie, a la vez que la mano en reposo.</summary>
+    public float StandingHeadY { get; private set; }
+
     public float FishWorldY() => Mathf.Lerp(RestY, LowY, depthFactor);
 
     enum Step { Off, Rest, Reach, Crouch, Rise, Done }
@@ -60,7 +63,12 @@ public class HandCalibration : MonoBehaviour
         switch (step)
         {
             case Step.Rest:
-                if (Still(highest)) { RestY = anchor; EnterStep(Step.Reach); }
+                if (Still(highest))
+                {
+                    RestY = anchor;
+                    StandingHeadY = xrOrigin.Camera.transform.position.y;
+                    EnterStep(Step.Reach);
+                }
                 break;
 
             case Step.Reach:

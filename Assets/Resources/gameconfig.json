@@ -26,5 +26,5 @@
     "visualIntensity": 1.0,
     "audioIntensity": 1.0
   },
-  "enabledFishTypes": [ "sardina" ]
+  "enabledFishTypes": [ "sardine" ]
 }

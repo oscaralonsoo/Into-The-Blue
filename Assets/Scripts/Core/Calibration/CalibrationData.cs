@@ -18,12 +18,16 @@ namespace IntoTheBlue
         public float lowY = 0.4f;
         public float highY = 1.8f;
 
+        /// <summary>Altura de la cabeza con el paciente de pie, en metros de mundo. Se mide en todos los modos.</summary>
+        public float standingHeadY = 1.6f;
+
         public CalibrationData() { }
 
-        public CalibrationData(float lowY, float highY)
+        public CalibrationData(float lowY, float highY, float standingHeadY)
         {
             this.lowY = lowY;
             this.highY = highY;
+            this.standingHeadY = standingHeadY;
         }
 
         /// <summary>False si el rango es demasiado pequeno para que las alturas tengan sentido.</summary>

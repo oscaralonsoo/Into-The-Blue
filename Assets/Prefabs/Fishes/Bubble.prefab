@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4747993397062233738}
   - component: {fileID: 5461556818902459665}
   - component: {fileID: 8854678767679538659}
+  - component: {fileID: 4107725519603384211}
   m_Layer: 0
   m_Name: Bubble
   m_TagString: Untagged
@@ -109,3 +110,21 @@ MonoBehaviour:
   missFadeSeconds: 1
   touchedDestroyDelay: 0.25
   touchRadius: 0.15
+--- !u!114 &4107725519603384211
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7512521102922686729}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b55652591ae30a40aca1666e02bf8d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.TouchFeedback
+  renderers: []
+  flashColor: {r: 1, g: 1, b: 0.6, a: 1}
+  popScale: 1.25
+  duration: 0.2
+  clip: {fileID: 0}
+  volume: 1
