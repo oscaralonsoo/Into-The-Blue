@@ -34,6 +34,8 @@ namespace IntoTheBlue
             public float missionSeconds = 60f;
             public bool restMandatory = true;
             public float restSeconds = 30f;
+            public bool practice = true;
+            public bool voice = true;
         }
 
         [Serializable]
@@ -86,6 +88,9 @@ namespace IntoTheBlue
                 return EffectiveObjectSide == ObjectSide.Affected ? AffectedSide : Opposite(AffectedSide);
             }
         }
+
+        /// <summary>Modo A: barra en los dos lados. Modo B: solo en el contrario a la mano libre.</summary>
+        public bool UsesBarOn(BodySide side) => UsesBars && side != FreeHand;
 
         public int MissionCount =>
             Mathf.Max(1, Mathf.RoundToInt(session.totalMinutes * 60f / session.missionSeconds));

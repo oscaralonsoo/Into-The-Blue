@@ -38,7 +38,7 @@ namespace IntoTheBlue
         private void Update()
         {
             if (manager == null || spawner == null || calibration == null || xrOrigin == null) return;
-            if (manager.State != SessionState.Mission || manager.IsPaused) return;
+            if (!manager.IsPlaying || manager.IsPaused) return;
 
             GameConfig config = manager.Config;
             if (config == null) return;

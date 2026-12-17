@@ -11,11 +11,22 @@ namespace IntoTheBlue
         Instructions,
         Mission,
         Rest,
-        Finished
+        Finished,
+        /// <summary>Modos A y B: la mision no empieza hasta que las manos estan en las barras.</summary>
+        WaitingForBars,
+        /// <summary>Mision de prueba con pocos objetos. No cuenta para los resultados.</summary>
+        Practice
+    }
+
+    public enum PauseReason
+    {
+        Therapist,
+        /// <summary>El paciente ha soltado una barra. No cuenta como error.</summary>
+        BarReleased
     }
 
     /// <summary>
-    /// Bucle de la sesion (GDD): calibracion -> instrucciones -> [mision -> descanso] x N -> resumen.
+    /// Bucle de la sesion (GDD): calibracion -> instrucciones -> prueba -> [mision -> descanso] x N -> resumen.
     /// El terapeuta puede pausar, reanudar o terminar en cualquier momento.
     ///
     /// La pausa usa Time.timeScale = 0: congela objetos, temporizadores y spawner a la vez,
@@ -26,14 +37,21 @@ namespace IntoTheBlue
         [Header("Referencias")]
         [SerializeField] private CalibrationService calibration;
         [SerializeField] private ObjectSpawner spawner;
+        [Tooltip("Necesario en los modos A y B.")]
+        [SerializeField] private BarService bars;
 
         [Header("Flujo")]
         [Tooltip("Segundos de la pantalla de instrucciones (de momento solo una espera; la UI se engancha a OnStateChanged).")]
         [SerializeField, Min(0f)] private float instructionsSeconds = 3f;
 
+        [Tooltip("Objetos de la mision de prueba.")]
+        [SerializeField, Min(1)] private int practiceObjects = 3;
+
         [Tooltip("Segundos maximos que se espera a que terminen los objetos en vuelo al acabar una mision.")]
         [SerializeField, Min(0f)] private float missionEndGraceSeconds = 15f;
 
+        [Tooltip("Segundos que las manos deben estar en las barras antes de empezar cada mision.")]
+        [SerializeField, Min(0f)] private float barsReadySeconds = 1f;
         [Tooltip("Descanso tambien tras la ultima mision. Por defecto no: se pasa directo al resumen.")]
         [SerializeField] private bool restAfterLastMission = false;
 
@@ -48,6 +66,18 @@ namespace IntoTheBlue
         public SessionState State { get; private set; } = SessionState.Idle;
         public bool IsRunning => runner != null;
         public bool IsPaused { get; private set; }
+
+        /// <summary>Hay objetos que tocar: mision o mision de prueba.</summary>
+        public bool IsPlaying => State == SessionState.Mission || State == SessionState.Practice;
+
+        /// <summary>El descanso actual es opcional y se puede saltar ahora.</summary>
+        public bool CanSkipRest => State == SessionState.Rest && !IsPaused && !Config.session.restMandatory;
+
+        /// <summary>Motivo de la ultima pausa.</summary>
+        public PauseReason PauseReason { get; private set; }
+
+        /// <summary>Pausas por soltar una barra en esta sesion. Para las metricas.</summary>
+        public int BarReleaseCount { get; private set; }
 
         /// <summary>Mision actual, empezando en 1. 0 si aun no ha empezado.</summary>
         public int MissionIndex { get; private set; }
@@ -73,6 +103,7 @@ namespace IntoTheBlue
 
         private Coroutine runner;
         private bool skipRest;
+        private int practiceResolved;
 
         private void Start()
         {
@@ -107,16 +138,27 @@ namespace IntoTheBlue
             Config = config ?? GameConfig.Load();
             Config.Validate();
 
+            if (Config.UsesBars && bars == null)
+            {
+                UnityEngine.Debug.LogError("[SessionManager] Los modos A y B necesitan 'bars' en el Inspector.");
+                return;
+            }
+
             MissionIndex = 0;
             TouchedCount = 0;
             MissedCount = 0;
+            BarReleaseCount = 0;
 
             runner = StartCoroutine(RunSession());
         }
 
-        public void Pause()
+        public void Pause(PauseReason reason = PauseReason.Therapist)
         {
-            if (IsRunning && !IsPaused) SetPaused(true);
+            if (!IsRunning || IsPaused) return;
+
+            PauseReason = reason;
+            if (reason == PauseReason.BarReleased) BarReleaseCount++;
+            SetPaused(true);
         }
 
         public void Resume()
@@ -130,18 +172,18 @@ namespace IntoTheBlue
             if (!IsRunning) return;
 
             StopCoroutine(runner);
-            if (State == SessionState.Calibrating) calibration.Cancel();
+            if (State == SessionState.Calibrating)
+            {
+                calibration.Cancel();
+                if (bars != null) bars.Clear();
+            }
             Finish(false);
         }
 
-        /// <summary>
-        /// Salta el descanso. Si es obligatorio solo funciona con force = true
-        /// (por ejemplo, si lo pide el terapeuta).
-        /// </summary>
-        public void SkipRest(bool force = false)
+        /// <summary>Salta el descanso, solo si es opcional.</summary>
+        public void SkipRest()
         {
-            if (State != SessionState.Rest) return;
-            if (force || !Config.session.restMandatory) skipRest = true;
+            if (CanSkipRest) skipRest = true;
         }
 
         // ------------------------------------------------------------------
@@ -152,12 +194,21 @@ namespace IntoTheBlue
         {
             // 1. Calibracion
             SetState(SessionState.Calibrating);
+            if (bars != null) bars.Clear();
             if (skipCalibrationInEditor && UnityEngine.Application.isEditor)
             {
+                if (Config.UsesBars) bars.UseDefault(Config);
                 calibration.UseDefault(Config);
             }
             else
             {
+                // Primero las barras: el paciente las necesita para agacharse en la calibracion del rango.
+                if (Config.UsesBars)
+                {
+                    bars.Begin(Config);
+                    while (!bars.IsCalibrated) yield return null;
+                }
+
                 calibration.Begin(Config);
                 while (!calibration.IsCalibrated) yield return null;
             }
@@ -166,7 +217,10 @@ namespace IntoTheBlue
             SetState(SessionState.Instructions);
             yield return CountDown(instructionsSeconds, false);
 
-            // 3. Misiones con descanso
+            // 3. Mision de prueba
+            if (Config.session.practice) yield return RunPractice();
+
+            // 4. Misiones con descanso
             int total = Config.MissionCount;
             for (int mission = 1; mission <= total; mission++)
             {
@@ -180,8 +234,36 @@ namespace IntoTheBlue
             Finish(true);
         }
 
+        private IEnumerator WaitForBars()
+        {
+            SetState(SessionState.WaitingForBars);
+
+            float held = 0f;
+            while (held < barsReadySeconds)
+            {
+                held = bars.AllHeld ? held + Time.deltaTime : 0f;
+                yield return null;
+            }
+        }
+
+        private IEnumerator RunPractice()
+        {
+            if (Config.UsesBars) yield return WaitForBars();
+
+            SetState(SessionState.Practice);
+            practiceResolved = 0;
+            spawner.BeginMission(Config, calibration, practiceObjects);
+            while (practiceResolved < practiceObjects) yield return null;
+
+            // Deja terminar el destello del ultimo objeto.
+            yield return CountDown(1f, false);
+            spawner.ClearAll();
+        }
+
         private IEnumerator RunMission()
         {
+            if (Config.UsesBars) yield return WaitForBars();
+
             SetState(SessionState.Mission);
             OnMissionStarted?.Invoke(MissionIndex);
             spawner.BeginMission(Config, calibration);
@@ -256,6 +338,12 @@ namespace IntoTheBlue
 
         private void HandleObjectResolved(TargetObject obj, bool touched)
         {
+            if (State == SessionState.Practice)
+            {
+                practiceResolved++;
+                return;
+            }
+
             if (touched) TouchedCount++;
             else MissedCount++;
 

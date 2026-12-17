@@ -176,6 +176,7 @@ MonoBehaviour:
   - {fileID: -8987412193277849211}
   - {fileID: -3708908922450124073}
   - {fileID: 460519817951815946}
+  - {fileID: -2042613273738334549}
   - {fileID: 743079157362126579}
   - {fileID: 1346594687091419675}
   customLoaderName: 
@@ -474,6 +475,29 @@ MonoBehaviour:
   m_hasMigratedMultiviewRenderRegionSetting: 1
   m_foveatedRenderingApi: 0
   m_useOpenXRPredictedTime: 0
+--- !u!114 &-2042613273738334549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05950532559d7a549b83ba16cdcd968a, type: 3}
+  m_Name: TherapistControllerFeature Android
+  m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.TherapistControllerFeature
+  m_enabled: 1
+  nameUi: Therapist Controller (Into The Blue)
+  version: 1.0.0
+  featureIdInternal: com.intotheblue.openxr.therapistcontroller
+  openxrExtensionStrings: XR_META_simultaneous_hands_and_controllers XR_META_detached_controllers
+    XR_META_touch_controller_plus
+  company: Into The Blue
+  priority: 0
+  targetOpenXRApiVersion: 
+  required: 0
+  customRuntimeLoaderName: 
 --- !u!114 &-1788214465282324537
 MonoBehaviour:
   m_ObjectHideFlags: 0

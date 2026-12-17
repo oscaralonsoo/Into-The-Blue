@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de18ecd4a7db9dc4096f0e483904ee48, type: 3}
+  m_Name: VoiceLines
+  m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.VoiceLines
+  lines:
+  - text: Posa't dret i queda't quiet.
+    clip: {fileID: 0}
+  - text: Ajup-te fins on puguis sense dolor i aguanta un moment.
+    clip: {fileID: 0}
+  - text: Ja pots tornar a posar-te dret.
+    clip: {fileID: 0}
+  - text: "Posa't dret, amb els bra\xE7os avall, i queda't quiet"
+    clip: {fileID: 0}
+  - text: "Estira la m\xE0 tan amunt com puguis i aguanta"
+    clip: {fileID: 0}
+  - text: "Ara abaixa't tant com puguis amb la m\xE0 avall i aguanta"
+    clip: {fileID: 0}
+  - text: "Molt b\xE9. Torna a pujar"
+    clip: {fileID: 0}
+  - text: Agafa't a les dues barres i queda't quiet
+    clip: {fileID: 0}
+  - text: "Agafa't a la barra amb la m\xE0 esquerra i queda't quiet"
+    clip: {fileID: 0}
+  - text: "Agafa't a la barra amb la m\xE0 dreta i queda't quiet"
+    clip: {fileID: 0}
+  - text: "Toca les bombolles amb el cap.\nAjup-te a poc a poc, nom\xE9s fins on
+      puguis sense dolor."
+    clip: {fileID: 0}
+  - text: "Toca els peixos amb la m\xE0 lliure.\nAjup-te a poc a poc, nom\xE9s fins
+      on puguis sense dolor."
+    clip: {fileID: 0}
+  - text: "Toca els peixos amb les mans.\nAjup-te a poc a poc, nom\xE9s fins on puguis
+      sense dolor."
+    clip: {fileID: 0}
+  - text: "Agafa't a les dues barres per comen\xE7ar"
+    clip: {fileID: 0}
+  - text: "Agafa't a la barra per comen\xE7ar"
+    clip: {fileID: 0}
+  - text: Primer farem una prova amb pocs objectes.
+    clip: {fileID: 0}
+  - text: Descansa una estona i respira amb calma.
+    clip: {fileID: 0}
+  - text: "Sessi\xF3 en pausa"
+    clip: {fileID: 0}
+  - text: "Sessi\xF3 en pausa.\nTorna a agafar-te a la barra quan estiguis a punt."
+    clip: {fileID: 0}
+  - text: "Sessi\xF3 acabada. Molt bona feina!\nJa et pots treure el visor."
+    clip: {fileID: 0}

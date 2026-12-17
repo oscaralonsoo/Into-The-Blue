@@ -1,0 +1,24 @@
+{
+    "name": "MenuUI",
+    "maps": [
+        {
+            "name": "UI",
+            "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a01",
+            "actions": [
+                { "name": "Point", "type": "PassThrough", "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a02", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Click", "type": "PassThrough", "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a03", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "PointerPosition", "type": "PassThrough", "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a04", "expectedControlType": "Vector3", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "PointerRotation", "type": "PassThrough", "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a05", "expectedControlType": "Quaternion", "processors": "", "interactions": "", "initialStateCheck": true }
+            ],
+            "bindings": [
+                { "name": "", "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a06", "path": "<Mouse>/position", "interactions": "", "processors": "", "groups": "", "action": "Point", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a07", "path": "<Mouse>/leftButton", "interactions": "", "processors": "", "groups": "", "action": "Click", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a08", "path": "<XRController>/triggerPressed", "interactions": "", "processors": "", "groups": "", "action": "Click", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a09", "path": "<XRController>/pointerActivated", "interactions": "", "processors": "", "groups": "", "action": "Click", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a10", "path": "<XRController>/pointerPosition", "interactions": "", "processors": "", "groups": "", "action": "PointerPosition", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5b0b1c52-6f0e-4d5e-9a55-0c1e6c2f3a11", "path": "<XRController>/pointerRotation", "interactions": "", "processors": "", "groups": "", "action": "PointerRotation", "isComposite": false, "isPartOfComposite": false }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}

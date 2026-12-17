@@ -58,11 +58,17 @@ namespace IntoTheBlue
         private Coroutine loop;
         private int unresolved;
         private int cycleIndex;
+        private int practiceObjects;
 
-        /// <summary>Empieza a crear objetos para una mision nueva.</summary>
-        public void BeginMission(GameConfig gameConfig, CalibrationService calibrationService)
+        /// <summary>
+        /// Empieza a crear objetos para una mision nueva. Con 'practice' mayor que 0 crea ese numero de
+        /// objetos y para, sin tener en cuenta la duracion de la mision.
+        /// </summary>
+        public void BeginMission(GameConfig gameConfig, CalibrationService calibrationService, int practice = 0)
         {
             ClearAll();
+
+            practiceObjects = practice;
 
             config = gameConfig;
             calibration = calibrationService;
@@ -133,6 +139,7 @@ namespace IntoTheBlue
         {
             float elapsed = 0f;
             float wait = firstSpawnDelay;
+            int spawned = 0;
 
             while (true)
             {
@@ -150,9 +157,11 @@ namespace IntoTheBlue
                 // La mision no se corta a medias: no sale ningun objeto que no llegue antes de que acabe.
                 float speed = config.difficulty.objectSpeed * prefab.SpeedMultiplier;
                 float travelTime = spawnDistance / Mathf.Max(0.01f, speed);
-                if (elapsed + travelTime > config.session.missionSeconds) yield break;
+                if (practiceObjects == 0 && elapsed + travelTime > config.session.missionSeconds) yield break;
 
                 Spawn(prefab);
+                spawned++;
+                if (spawned == practiceObjects) yield break;
 
                 wait = UnityEngine.Random.Range(config.difficulty.spawnIntervalMin, config.difficulty.spawnIntervalMax);
             }
