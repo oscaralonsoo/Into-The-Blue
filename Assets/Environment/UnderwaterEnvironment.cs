@@ -22,12 +22,22 @@ namespace IntoTheBlue
         [SerializeField, Min(0.01f)] private float duneScale = 0.18f;
         [SerializeField, Min(1f)] private float flatRadius = 3f;
 
+        [Header("Particulas en suspension")]
+        [Tooltip("Material URP/Particles/Unlit con Surface Type = Transparent")]
+        [SerializeField] private Material particleMaterial;
+        [SerializeField, Range(0, 1500)] private int particleCount = 600;
+
         private Mesh sandMesh;
+        private Material particleInstance;
+        private Texture2D particleTexture;
+        private Texture2D causticTexture;
 
         private void Start()
         {
             ApplyWater();
+            BuildCaustics();
             BuildSand();
+            BuildParticles();
         }
 
         private void ApplyWater()
@@ -104,9 +114,132 @@ namespace IntoTheBlue
             meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
         }
 
+        private void BuildCaustics()
+        {
+            const int res = 256;
+            const int cells = 6;
+
+            var random = new System.Random(7);
+            var points = new Vector2[cells * cells];
+            for (int i = 0; i < points.Length; i++)
+                points[i] = new Vector2((float)random.NextDouble(), (float)random.NextDouble());
+
+            var pixels = new Color32[res * res];
+            for (int y = 0; y < res; y++)
+            {
+                for (int x = 0; x < res; x++)
+                {
+                    float u = (float)x / res;
+                    float v = (float)y / res;
+                    var p = new Vector2(u * cells + 0.2f * Mathf.Sin(v * Mathf.PI * 4f),
+                                        v * cells + 0.2f * Mathf.Sin(u * Mathf.PI * 6f));
+                    int cx = Mathf.FloorToInt(p.x);
+                    int cy = Mathf.FloorToInt(p.y);
+
+                    float nearest = 10f;
+                    for (int j = -1; j <= 1; j++)
+                    {
+                        for (int i = -1; i <= 1; i++)
+                        {
+                            int wx = (cx + i + cells) % cells;
+                            int wy = (cy + j + cells) % cells;
+                            Vector2 point = new Vector2(cx + i, cy + j) + points[wy * cells + wx];
+                            nearest = Mathf.Min(nearest, Vector2.Distance(p, point));
+                        }
+                    }
+
+                    byte value = (byte)(Mathf.Pow(Mathf.Clamp01(nearest / 0.85f), 4f) * 255f);
+                    pixels[y * res + x] = new Color32(value, value, value, 255);
+                }
+            }
+
+            causticTexture = new Texture2D(res, res, TextureFormat.RGBA32, true, true)
+            {
+                wrapMode = TextureWrapMode.Repeat,
+                filterMode = FilterMode.Trilinear,
+                anisoLevel = 4
+            };
+            causticTexture.SetPixels32(pixels);
+            causticTexture.Apply();
+
+            Shader.SetGlobalTexture("_CausticTex", causticTexture);
+            Shader.SetGlobalFloat("_CausticReady", 1f);
+        }
+
+        private void BuildParticles()
+        {
+            if (particleMaterial == null || particleCount == 0) return;
+
+            const int res = 32;
+            particleTexture = new Texture2D(res, res, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < res; y++)
+            {
+                for (int x = 0; x < res; x++)
+                {
+                    float d = new Vector2(x + 0.5f - res / 2f, y + 0.5f - res / 2f).magnitude / (res / 2f);
+                    particleTexture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(1f - d)));
+                }
+            }
+            particleTexture.Apply();
+            particleInstance = new Material(particleMaterial);
+            particleInstance.SetTexture("_BaseMap", particleTexture);
+
+            var go = new GameObject("SuspendedSand");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(0f, 1.3f, 0f);
+
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = ps.main;
+            main.loop = true;
+            main.prewarm = true;
+            main.duration = 12f;
+            main.startLifetime = 12f;
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.006f, 0.018f);
+            main.startColor = new Color(0.8f, 0.85f, 0.75f, 0.6f);
+            main.maxParticles = particleCount;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            var emission = ps.emission;
+            emission.rateOverTime = particleCount / 12f;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(10f, 2.4f, 10f);
+
+            var noise = ps.noise;
+            noise.enabled = true;
+            noise.strength = 0.06f;
+            noise.frequency = 0.3f;
+            noise.scrollSpeed = 0.1f;
+            noise.quality = ParticleSystemNoiseQuality.Low;
+
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f),
+                        new GradientAlphaKey(1f, 0.8f), new GradientAlphaKey(0f, 1f) });
+            var fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            fade.color = gradient;
+
+            var particleRenderer = go.GetComponent<ParticleSystemRenderer>();
+            particleRenderer.sharedMaterial = particleInstance;
+            particleRenderer.alignment = ParticleSystemRenderSpace.Facing;
+            particleRenderer.shadowCastingMode = ShadowCastingMode.Off;
+
+            ps.Play();
+        }
+
         private void OnDestroy()
         {
             if (sandMesh != null) Destroy(sandMesh);
+            if (particleInstance != null) Destroy(particleInstance);
+            if (particleTexture != null) Destroy(particleTexture);
+            if (causticTexture != null) Destroy(causticTexture);
+            Shader.SetGlobalFloat("_CausticReady", 0f);
         }
     }
 }

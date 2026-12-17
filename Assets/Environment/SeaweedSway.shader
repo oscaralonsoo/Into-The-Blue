@@ -54,7 +54,6 @@ Shader "IntoTheBlue/SeaweedSway"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
 
-                // 0 en la base (pivote), 1 en la punta: la base no se mueve.
                 float h = saturate(input.positionOS.y / max(_Height, 0.001));
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
 

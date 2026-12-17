@@ -28,6 +28,10 @@ Shader "IntoTheBlue/WaterSurface"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+            TEXTURE2D(_CausticTex);
+            SAMPLER(sampler_CausticTex);
+            float _CausticReady;
+
             CBUFFER_START(UnityPerMaterial)
                 half4 _DeepColor;
                 half4 _LightColor;
@@ -63,26 +67,30 @@ Shader "IntoTheBlue/WaterSurface"
                 return output;
             }
 
+            half Caustic(float2 uv1, float2 uv2)
+            {
+                return min(SAMPLE_TEXTURE2D(_CausticTex, sampler_CausticTex, uv1).r,
+                           SAMPLE_TEXTURE2D(_CausticTex, sampler_CausticTex, uv2).r);
+            }
+
             half4 frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
                 float t = _Time.y * _WaveSpeed;
-                float2 p = input.positionWS.xz * _WaveScale;
-                p += float2(sin(p.y * 1.2 + t), cos(p.x * 0.9 + t * 0.8));
-
-                half wave = saturate(1.0 - abs(sin(p.x + t * 0.6) + sin(p.y - t * 0.5)) * 0.5);
-                wave *= wave * wave;
+                float2 cuv = input.positionWS.xz * _WaveScale / 9.0;
+                cuv += sin(cuv.yx * 12.0 + t) * 0.015;
+                float2 uv1 = cuv + t * float2(0.03, 0.02);
+                float2 uv2 = cuv * 1.31 + t * float2(-0.025, 0.028) + 0.37;
+                half wave = saturate(Caustic(uv1, uv2) * 2.5) * _CausticReady;
 
                 float3 toPoint = input.positionWS - _WorldSpaceCameraPos;
                 float dist = length(toPoint);
-                // Mas claro justo encima del paciente.
                 half up = saturate(toPoint.y / max(dist, 0.001));
                 half glow = up * up * up * _Glow;
 
                 half3 color = lerp(_DeepColor.rgb, _LightColor.rgb, saturate(glow + wave * _WaveStrength));
 
-                // Se funde con el color del agua hacia el horizonte.
                 half fade = smoothstep(_FadeStart, _FadeEnd, dist);
                 color = lerp(color, unity_FogColor.rgb, fade);
 
