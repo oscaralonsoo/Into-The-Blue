@@ -3,10 +3,6 @@ using UnityEngine.Rendering;
 
 namespace IntoTheBlue
 {
-    /// <summary>
-    /// Particulas en suspension alrededor del paciente. Crea y configura su propio ParticleSystem.
-    /// Colocar en un objeto en (0,0,0) y asignar un material de particulas transparente.
-    /// </summary>
     public class UnderwaterParticles : MonoBehaviour
     {
         [SerializeField] private Material particleMaterial;
@@ -29,7 +25,6 @@ namespace IntoTheBlue
             holder.transform.localPosition = new Vector3(0f, volume.y * 0.5f, 0f);
 
             var system = holder.AddComponent<ParticleSystem>();
-            // Arranca solo al crearse: hay que pararlo para poder configurar 'prewarm'.
             system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             var main = system.main;
@@ -49,8 +44,6 @@ namespace IntoTheBlue
             var shape = system.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = volume;
-
-            // Deriva lenta. Los tres ejes deben usar el mismo modo de curva.
             var velocity = system.velocityOverLifetime;
             velocity.enabled = true;
             velocity.space = ParticleSystemSimulationSpace.World;
@@ -64,7 +57,6 @@ namespace IntoTheBlue
             noise.frequency = 0.3f;
             noise.quality = ParticleSystemNoiseQuality.Low;
 
-            // Aparecen y desaparecen suavemente.
             var fade = new Gradient();
             fade.SetKeys(
                 new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },

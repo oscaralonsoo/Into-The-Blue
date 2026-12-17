@@ -3,11 +3,6 @@ using UnityEngine.Rendering;
 
 namespace IntoTheBlue
 {
-    /// <summary>
-    /// Ambiente submarino: niebla, color de fondo, luz y un suelo de arena con dunas.
-    /// El centro queda plano para que el paciente y los objetos no tengan desniveles.
-    /// Colocar en un objeto vacio en (0,0,0), al nivel del suelo real.
-    /// </summary>
     public class UnderwaterEnvironment : MonoBehaviour
     {
         [Header("Agua")]
