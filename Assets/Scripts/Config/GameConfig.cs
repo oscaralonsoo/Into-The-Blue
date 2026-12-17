@@ -6,7 +6,7 @@ using UnityEngine;
 namespace IntoTheBlue
 {
     public enum GameMode { A, B, C }
-    public enum HeightPattern { Random, Cycle, Fixed }
+    public enum HeightPattern { Random, Cycle, Fixed, Alternate }
     public enum BodySide { Left, Right }
     public enum ObjectSide { Affected, LessAffected, Both }
 
@@ -50,6 +50,8 @@ namespace IntoTheBlue
             public float fixedHeight = 0.5f;
             public float objectScale = 1.3f;
 
+            public float laneOffset = 0.2f;
+
             public HeightPattern Pattern => ParseEnum(heightPattern, HeightPattern.Cycle);
         }
 
@@ -88,8 +90,6 @@ namespace IntoTheBlue
                 return EffectiveObjectSide == ObjectSide.Affected ? AffectedSide : Opposite(AffectedSide);
             }
         }
-
-        /// <summary>Modo A: barra en los dos lados. Modo B: solo en el contrario a la mano libre.</summary>
         public bool UsesBarOn(BodySide side) => UsesBars && side != FreeHand;
 
         public int MissionCount =>
@@ -151,6 +151,7 @@ namespace IntoTheBlue
 
             difficulty.fixedHeight = Mathf.Clamp(difficulty.fixedHeight, difficulty.heightMin, difficulty.heightMax);
             difficulty.objectScale = Mathf.Clamp(difficulty.objectScale, 0.8f, 3f);
+            difficulty.laneOffset = Mathf.Clamp(difficulty.laneOffset, 0f, 0.6f);
 
             feedback.visualIntensity = Mathf.Clamp01(feedback.visualIntensity);
             feedback.audioIntensity = Mathf.Clamp01(feedback.audioIntensity);
@@ -158,8 +159,10 @@ namespace IntoTheBlue
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             enabledFishTypes.RemoveAll(id => string.IsNullOrWhiteSpace(id) || !seen.Add(id.Trim()));
         }
+
         public static string DefaultPath =>
             Path.Combine(UnityEngine.Application.persistentDataPath, "gameconfig.json");
+
         public static GameConfig Load(string path = null)
         {
             path ??= DefaultPath;

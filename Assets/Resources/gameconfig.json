@@ -8,17 +8,20 @@
     "totalMinutes": 10.0,
     "missionSeconds": 60.0,
     "restMandatory": true,
-    "restSeconds": 30.0
+    "restSeconds": 30.0,
+    "practice": true,
+    "voice": true
   },
   "difficulty": {
     "objectSpeed": 0.8,
     "spawnIntervalMin": 3.0,
     "spawnIntervalMax": 5.0,
-    "heightMin": 0.2,
-    "heightMax": 0.8,
-    "heightPattern": "cycle",
+    "heightMin": 0.15,
+    "heightMax": 1.0,
+    "heightPattern": "alternate",
     "fixedHeight": 0.5,
-    "objectScale": 1.3
+    "objectScale": 1.3,
+    "laneOffset": 0.2
   },
   "feedback": {
     "visual": true,

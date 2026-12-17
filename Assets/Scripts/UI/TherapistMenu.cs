@@ -6,10 +6,6 @@ using UnityEngine.UI;
 
 namespace IntoTheBlue
 {
-    /// <summary>
-    /// Menu del terapeuta: cambia todos los ajustes de GameConfig dentro del visor y los guarda.
-    /// Cada ajuste es una fila creada a partir de 'rowPrefab'. Para anadir uno basta con otra llamada a Add.
-    /// </summary>
     public class TherapistMenu : MonoBehaviour
     {
         [SerializeField] private GameFlow flow;
@@ -34,7 +30,8 @@ namespace IntoTheBlue
             { nameof(ObjectSide.Both), "Tots dos" },
             { nameof(HeightPattern.Random), "A l'atzar" },
             { nameof(HeightPattern.Cycle), "Puja i baixa" },
-            { nameof(HeightPattern.Fixed), "Fixa" }
+            { nameof(HeightPattern.Fixed), "Fixa" },
+            { nameof(HeightPattern.Alternate), "Dalt i baix" }
         };
 
         private void Awake()
@@ -52,10 +49,6 @@ namespace IntoTheBlue
             config.Save();
             flow.PrepareSession(config);
         }
-
-        // ------------------------------------------------------------------
-        // Ajustes
-        // ------------------------------------------------------------------
 
         private void BuildSessionRows()
         {
@@ -111,14 +104,12 @@ namespace IntoTheBlue
                 d => config.session.voice = !config.session.voice);
         }
 
-        /// <summary>Codigo P-001, P-002... Identifica al paciente en los archivos sin guardar su nombre.</summary>
         private void ChangePatient(int direction)
         {
             int.TryParse(config.patientId.Substring(config.patientId.LastIndexOf('-') + 1), out int number);
             config.patientId = $"P-{Mathf.Clamp(number + direction, 1, 999):000}";
         }
 
-        /// <summary>El modo B necesita una sola mano libre: no admite los dos lados.</summary>
         private string NextObjectSide(int direction)
         {
             string next = Cycle(config.EffectiveObjectSide, direction);
@@ -127,7 +118,6 @@ namespace IntoTheBlue
                 : next;
         }
 
-        /// <summary>Mas cantidad = menos segundos entre objetos. Conserva la variacion entre minimo y maximo.</summary>
         private void ChangeAmount(int direction)
         {
             var d = config.difficulty;
@@ -138,7 +128,6 @@ namespace IntoTheBlue
             d.spawnIntervalMax += shift;
         }
 
-        /// <summary>Validate() limita la altura fija al rango: el rango se abre para que llegue a cualquier valor.</summary>
         private void ChangeFixedHeight(int direction)
         {
             var d = config.difficulty;
@@ -147,7 +136,6 @@ namespace IntoTheBlue
             d.heightMax = Mathf.Max(d.heightMax, d.fixedHeight);
         }
 
-        /// <summary>Desactivado, 25 %, 50 %, 75 % y 100 % en una sola fila.</summary>
         private static void ChangeFeedback(ref bool enabled, ref float intensity, int direction)
         {
             float level = enabled ? intensity : 0f;
@@ -155,9 +143,6 @@ namespace IntoTheBlue
             enabled = level > 0f;
             if (enabled) intensity = level;
         }
-
-        // ------------------------------------------------------------------
-
         private void Add(Transform column, string title, Func<string> read, Action<int> change,
             Func<bool> isVisible = null)
         {
@@ -177,7 +162,6 @@ namespace IntoTheBlue
                 : $"{missions} missions · uns {Mathf.CeilToInt(minutes)} min amb els descansos";
         }
 
-        /// <summary>Redondea al paso para no acumular decimales.</summary>
         private static void Step(ref float value, int direction, float step, float min, float max) =>
             value = Mathf.Clamp(Mathf.Round((value + direction * step) / step) * step, min, max);
 

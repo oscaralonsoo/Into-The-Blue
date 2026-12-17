@@ -5,12 +5,7 @@ using UnityEngine;
 
 namespace IntoTheBlue
 {
-    /// <summary>
-    /// Crea los objetos de una mision: burbujas en el modo A, peces en B y C.
-    /// Decide cuando aparece cada uno (intervalo del JSON), a que altura (patron + rango), en que lado
-    /// (GameConfig.PickLane) y los lanza hacia el paciente con TargetObject.Initialize().
-    /// No sabe nada de misiones ni descansos: lo gobierna SessionManager.
-    /// </summary>
+
     public class ObjectSpawner : MonoBehaviour
     {
         [Header("Prefabs")]
@@ -18,17 +13,13 @@ namespace IntoTheBlue
         [SerializeField] private Bubble bubblePrefab;
 
         [Header("Posicion respecto al paciente")]
-        [Tooltip("Referencia del paciente: de aqui salen su posicion y hacia donde mira. Normalmente el XR Origin.")]
-        [SerializeField] private Transform playerAnchor;
+        [SerializeField] private Transform head;
 
         [Tooltip("Metros delante del paciente desde los que sale cada objeto.")]
         [SerializeField, Min(1f)] private float spawnDistance = 6f;
 
         [Tooltip("Metros delante del paciente a los que se cruza la zona de contacto.")]
         [SerializeField, Min(0.1f)] private float touchDistance = 0.5f;
-
-        [Tooltip("Metros a izquierda o derecha en los modos B y C (lane = -1 o +1).")]
-        [SerializeField, Min(0f)] private float laneOffset = 0.4f;
 
         [Header("Ritmo")]
         [Tooltip("Segundos hasta el primer objeto de cada mision.")]
@@ -37,20 +28,14 @@ namespace IntoTheBlue
         [Tooltip("Niveles de altura del patron 'cycle' (alto, medio, bajo, medio...).")]
         [SerializeField, Range(2, 9)] private int cycleSteps = 5;
 
-        // ---- Lectura publica ----
-
-        /// <summary>Objetos que han aparecido y aun no se han tocado ni han desaparecido.</summary>
         public int ActiveCount => unresolved;
 
-        /// <summary>Objetos creados en esta mision (puede incluir alguno ya destruido: comprobar null).</summary>
         public IReadOnlyList<TargetObject> Active => active;
 
-        /// <summary>Un objeto ha terminado: true = tocado, false = no tocado.</summary>
         public event Action<TargetObject, bool> OnObjectResolved;
 
         public event Action<TargetObject> OnObjectSpawned;
 
-        // ---- Estado interno ----
         private readonly List<TargetObject> active = new List<TargetObject>();
         private List<Fish> enabledFish = new List<Fish>();
         private GameConfig config;
@@ -60,10 +45,12 @@ namespace IntoTheBlue
         private int cycleIndex;
         private int practiceObjects;
 
-        /// <summary>
-        /// Empieza a crear objetos para una mision nueva. Con 'practice' mayor que 0 crea ese numero de
-        /// objetos y para, sin tener en cuenta la duracion de la mision.
-        /// </summary>
+        private CalibrationData frameCalibration;
+        private bool hasFrame;
+        private Vector3 frameOrigin = Vector3.zero;
+        private Vector3 frameForward = Vector3.forward;
+        private Vector3 frameRight = Vector3.right;
+
         public void BeginMission(GameConfig gameConfig, CalibrationService calibrationService, int practice = 0)
         {
             ClearAll();
@@ -73,6 +60,8 @@ namespace IntoTheBlue
             config = gameConfig;
             calibration = calibrationService;
             cycleIndex = 0;
+
+            if (!hasFrame || frameCalibration != calibration.Data) CapturePlayerFrame();
 
             if (config.UsesBubbles)
             {
@@ -98,14 +87,32 @@ namespace IntoTheBlue
             loop = StartCoroutine(SpawnLoop());
         }
 
-        /// <summary>Deja de crear objetos. Los que ya estan en camino siguen su curso.</summary>
+        public void CapturePlayerFrame()
+        {
+            Transform source = head;
+            if (source == null && Camera.main != null) source = Camera.main.transform;
+
+            if (source == null)
+            {
+                UnityEngine.Debug.LogError("[ObjectSpawner] No hay cabeza asignada ni Camera.main.");
+                return;
+            }
+
+            Vector3 flat = source.forward;
+            flat.y = 0f;
+
+            frameOrigin = source.position;
+            frameForward = flat.sqrMagnitude > 0.0001f ? flat.normalized : Vector3.forward;
+            frameRight = Vector3.Cross(Vector3.up, frameForward);
+            frameCalibration = calibration != null ? calibration.Data : null;
+            hasFrame = true;
+        }
+
         public void StopSpawning()
         {
             if (loop != null) StopCoroutine(loop);
             loop = null;
         }
-
-        /// <summary>Para el spawner y elimina todos los objetos que queden.</summary>
         public void ClearAll()
         {
             StopSpawning();
@@ -122,7 +129,6 @@ namespace IntoTheBlue
             unresolved = 0;
         }
 
-        /// <summary>Para pruebas en el editor: toca el primer objeto que se pueda tocar ahora.</summary>
         public bool TouchNextTouchable()
         {
             foreach (var obj in active)
@@ -133,7 +139,6 @@ namespace IntoTheBlue
             return false;
         }
 
-        // ------------------------------------------------------------------
 
         private IEnumerator SpawnLoop()
         {
@@ -154,7 +159,6 @@ namespace IntoTheBlue
                 TargetObject prefab = ChoosePrefab();
                 if (prefab == null) yield break;
 
-                // La mision no se corta a medias: no sale ningun objeto que no llegue antes de que acabe.
                 float speed = config.difficulty.objectSpeed * prefab.SpeedMultiplier;
                 float travelTime = spawnDistance / Mathf.Max(0.01f, speed);
                 if (practiceObjects == 0 && elapsed + travelTime > config.session.missionSeconds) yield break;
@@ -177,14 +181,12 @@ namespace IntoTheBlue
         {
             float height = NextHeight();
             float lane = config.PickLane();
-            // Modo A: la burbuja se coloca justo por debajo de la cabeza, y para eso hace falta su radio real.
             float radius = config.UsesBubbles ? prefab.RadiusForBaseScale(config.difficulty.objectScale) : 0f;
 
-            GetPlayerFrame(out Vector3 origin, out Vector3 forward, out Vector3 right);
-
-            Vector3 target = origin + forward * touchDistance + right * (lane * laneOffset);
+            Vector3 target = frameOrigin + frameForward * touchDistance
+                             + frameRight * (lane * config.difficulty.laneOffset);
             target.y = calibration.TargetWorldY(height, radius);
-            Vector3 start = target + forward * spawnDistance;
+            Vector3 start = target + frameForward * spawnDistance;
 
             TargetObject obj = Instantiate(prefab, start, Quaternion.identity);
             obj.Initialize(start, target, config.difficulty.objectSpeed, config.difficulty.objectScale, height);
@@ -199,7 +201,6 @@ namespace IntoTheBlue
             OnObjectSpawned?.Invoke(obj);
         }
 
-        /// <summary>Altura normalizada (0-1) del siguiente objeto, segun el patron del terapeuta.</summary>
         private float NextHeight()
         {
             var d = config.difficulty;
@@ -212,7 +213,10 @@ namespace IntoTheBlue
                 case HeightPattern.Random:
                     return UnityEngine.Random.Range(d.heightMin, d.heightMax);
 
-                default: // Cycle: alto -> bajo -> alto, empezando por lo mas facil
+                case HeightPattern.Alternate:
+                    return cycleIndex++ % 2 == 0 ? d.heightMax : d.heightMin;
+
+                default:
                     int period = 2 * (cycleSteps - 1);
                     int pos = cycleIndex % period;
                     cycleIndex++;
@@ -221,22 +225,6 @@ namespace IntoTheBlue
                     float t = 1f - (float)level / (cycleSteps - 1);
                     return Mathf.Lerp(d.heightMin, d.heightMax, t);
             }
-        }
-
-        private void GetPlayerFrame(out Vector3 origin, out Vector3 forward, out Vector3 right)
-        {
-            origin = Vector3.zero;
-            forward = Vector3.forward;
-
-            if (playerAnchor != null)
-            {
-                origin = playerAnchor.position;
-                Vector3 flat = playerAnchor.forward;
-                flat.y = 0f;
-                if (flat.sqrMagnitude > 0.0001f) forward = flat.normalized;
-            }
-
-            right = Vector3.Cross(Vector3.up, forward);
         }
 
         private void HandleTouched(TargetObject obj) => Resolve(obj, true);
