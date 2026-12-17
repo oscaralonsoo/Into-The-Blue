@@ -27,7 +27,6 @@ namespace IntoTheBlue
         [SerializeField] private Material particleMaterial;
         [SerializeField, Range(0, 1500)] private int particleCount = 600;
 
-        private Mesh sandMesh;
         private Material particleInstance;
         private Texture2D particleTexture;
         private Texture2D causticTexture;
@@ -36,7 +35,6 @@ namespace IntoTheBlue
         {
             ApplyWater();
             BuildCaustics();
-            BuildSand();
             BuildParticles();
         }
 
@@ -63,6 +61,9 @@ namespace IntoTheBlue
             }
         }
 
+#if UNITY_EDITOR
+        // Clic derecho en el componente > Crear arena en la escena.
+        [ContextMenu("Crear arena en la escena")]
         private void BuildSand()
         {
             if (sandMaterial == null) return;
@@ -101,11 +102,16 @@ namespace IntoTheBlue
                 }
             }
 
-            sandMesh = new Mesh { name = "Sand", vertices = vertices, triangles = triangles };
+            var sandMesh = new Mesh { name = "Sand", vertices = vertices, triangles = triangles };
             sandMesh.RecalculateNormals();
             sandMesh.RecalculateBounds();
 
+            string path = UnityEditor.AssetDatabase.GenerateUniqueAssetPath("Assets/SandMesh.asset");
+            UnityEditor.AssetDatabase.CreateAsset(sandMesh, path);
+            UnityEditor.AssetDatabase.SaveAssets();
+
             var sand = new GameObject("Sand");
+            UnityEditor.Undo.RegisterCreatedObjectUndo(sand, "Crear arena");
             sand.transform.SetParent(transform, false);
             sand.AddComponent<MeshFilter>().sharedMesh = sandMesh;
 
@@ -113,6 +119,7 @@ namespace IntoTheBlue
             meshRenderer.sharedMaterial = sandMaterial;
             meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
         }
+#endif
 
         private void BuildCaustics()
         {
@@ -235,7 +242,6 @@ namespace IntoTheBlue
 
         private void OnDestroy()
         {
-            if (sandMesh != null) Destroy(sandMesh);
             if (particleInstance != null) Destroy(particleInstance);
             if (particleTexture != null) Destroy(particleTexture);
             if (causticTexture != null) Destroy(causticTexture);
