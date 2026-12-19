@@ -27,6 +27,13 @@ namespace IntoTheBlue
             next.onClick.AddListener(() => change(1));
         }
 
+        /// <summary>Sin flechas cuando no hay otro valor que elegir.</summary>
+        public void ShowArrows(bool show)
+        {
+            previous.gameObject.SetActive(show);
+            next.gameObject.SetActive(show);
+        }
+
         public void Refresh()
         {
             gameObject.SetActive(isVisible == null || isVisible());

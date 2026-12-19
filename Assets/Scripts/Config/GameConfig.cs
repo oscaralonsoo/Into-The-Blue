@@ -9,6 +9,7 @@ namespace IntoTheBlue
     public enum HeightPattern { Random, Cycle, Fixed, Alternate }
     public enum BodySide { Left, Right }
     public enum ObjectSide { Affected, LessAffected, Both }
+    public enum DifficultyLevel { Gentle, Medium, Intense }
 
     [Serializable]
     public class GameConfig
@@ -53,6 +54,61 @@ namespace IntoTheBlue
             public float laneOffset = 0.2f;
 
             public HeightPattern Pattern => ParseEnum(heightPattern, HeightPattern.Cycle);
+
+            /// <summary>Nivel que coincide con los valores actuales, o null si se han ajustado uno a uno.</summary>
+            public DifficultyLevel? Level
+            {
+                get
+                {
+                    foreach (DifficultyLevel level in Enum.GetValues(typeof(DifficultyLevel)))
+                    {
+                        if (Matches(ForLevel(level))) return level;
+                    }
+                    return null;
+                }
+            }
+
+            /// <summary>Un nivel cambia de golpe velocidad, cantidad, tamano y cuanto hay que agacharse.</summary>
+            public void Apply(DifficultyLevel level)
+            {
+                DifficultySettings preset = ForLevel(level);
+                objectSpeed = preset.objectSpeed;
+                spawnIntervalMin = preset.spawnIntervalMin;
+                spawnIntervalMax = preset.spawnIntervalMax;
+                objectScale = preset.objectScale;
+                heightMin = preset.heightMin;
+                heightMax = preset.heightMax;
+                heightPattern = preset.heightPattern;
+            }
+
+            // El nivel medio son los valores por defecto de esta clase.
+            private static DifficultySettings ForLevel(DifficultyLevel level)
+            {
+                switch (level)
+                {
+                    case DifficultyLevel.Gentle:
+                        return new DifficultySettings
+                        {
+                            objectSpeed = 0.6f, spawnIntervalMin = 4f, spawnIntervalMax = 6f,
+                            objectScale = 1.6f, heightMin = 0.4f
+                        };
+                    case DifficultyLevel.Intense:
+                        return new DifficultySettings
+                        {
+                            objectSpeed = 1.1f, spawnIntervalMin = 2f, spawnIntervalMax = 4f,
+                            objectScale = 1.1f, heightMin = 0f
+                        };
+                    default:
+                        return new DifficultySettings();
+                }
+            }
+
+            private bool Matches(DifficultySettings other) =>
+                Same(objectSpeed, other.objectSpeed) && Same(objectScale, other.objectScale) &&
+                Same(spawnIntervalMin, other.spawnIntervalMin) && Same(spawnIntervalMax, other.spawnIntervalMax) &&
+                Same(heightMin, other.heightMin) && Same(heightMax, other.heightMax) && Pattern == other.Pattern;
+
+            private static bool Same(float a, float b) => Mathf.Abs(a - b) < 0.01f;
         }
 
         [Serializable]
@@ -218,6 +274,36 @@ namespace IntoTheBlue
             }
         }
 
+
+        private static string PatientsFolder =>
+            Path.Combine(UnityEngine.Application.persistentDataPath, "patients");
+
+        private static string PatientPath(string id) =>
+            Path.Combine(PatientsFolder, string.Join("_", id.Split(Path.GetInvalidFileNameChars())) + ".json");
+
+        public static bool IsSavedPatient(string id) => File.Exists(PatientPath(id));
+
+        /// <summary>Ajustes con los que jugo este paciente la ultima vez, o los de fabrica si es nuevo.</summary>
+        public static GameConfig LoadPatient(string id)
+        {
+            GameConfig config = IsSavedPatient(id) ? Load(PatientPath(id)) : new GameConfig();
+            config.patientId = id;
+            return config;
+        }
+
+        public void SavePatient() => Save(PatientPath(patientId));
+
+        /// <summary>Pacientes con ajustes guardados, en orden.</summary>
+        public static List<string> SavedPatients()
+        {
+            var ids = new List<string>();
+            if (!Directory.Exists(PatientsFolder)) return ids;
+
+            foreach (string file in Directory.GetFiles(PatientsFolder, "*.json"))
+                ids.Add(Path.GetFileNameWithoutExtension(file));
+            ids.Sort(StringComparer.OrdinalIgnoreCase);
+            return ids;
+        }
 
         private static BodySide Opposite(BodySide side) =>
             side == BodySide.Left ? BodySide.Right : BodySide.Left;

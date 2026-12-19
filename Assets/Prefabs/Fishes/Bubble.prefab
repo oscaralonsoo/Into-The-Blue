@@ -106,6 +106,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.Bubble
   speedMultiplier: 1
   scale: 1
+  maxTurn: 40
   zoneHalfDepth: 0.4
   missFadeSeconds: 1
   touchedDestroyDelay: 0.25
@@ -124,7 +125,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.TouchFeedback
   renderers: []
   flashColor: {r: 1, g: 1, b: 0.6, a: 1}
+  glowStrength: 0.6
   popScale: 1.25
   duration: 0.2
-  clip: {fileID: 0}
-  volume: 1
+  clip: {fileID: 8300000, guid: fb10497a5ec1f5347a2282ccb5b0a2e4, type: 3}
+  volume: 0.7

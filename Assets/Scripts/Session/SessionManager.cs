@@ -22,12 +22,14 @@ namespace IntoTheBlue
     {
         Therapist,
         /// <summary>El paciente ha soltado una barra. No cuenta como error.</summary>
-        BarReleased
+        BarReleased,
+        /// <summary>La ha pedido el paciente con la mano. La puede reanudar el mismo (PatientControls).</summary>
+        Patient
     }
 
     /// <summary>
     /// Bucle de la sesion (GDD): calibracion -> instrucciones -> prueba -> [mision -> descanso] x N -> resumen.
-    /// El terapeuta puede pausar, reanudar o terminar en cualquier momento.
+    /// El terapeuta o el paciente pueden pausar o terminar en cualquier momento.
     ///
     /// La pausa usa Time.timeScale = 0: congela objetos, temporizadores y spawner a la vez,
     /// y se reanuda exactamente donde estaba. Todo lo del juego debe usar Time.deltaTime (escalado).

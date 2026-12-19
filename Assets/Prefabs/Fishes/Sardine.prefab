@@ -73,8 +73,8 @@ MonoBehaviour:
   glowStrength: 0.6
   popScale: 1.25
   duration: 0.2
-  clip: {fileID: 0}
-  volume: 1
+  clip: {fileID: 8300000, guid: fb10497a5ec1f5347a2282ccb5b0a2e4, type: 3}
+  volume: 0.7
 --- !u!1 &8301748201935527411
 GameObject:
   m_ObjectHideFlags: 0

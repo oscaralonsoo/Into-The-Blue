@@ -82,15 +82,26 @@ namespace IntoTheBlue
             {
                 CancelInvoke(nameof(Clear));
                 textBeforePause = text != null ? text.text : "";
-                Set(manager.PauseReason == PauseReason.BarReleased
-                    ? "Sessió en pausa.\nTorna a agafar-te a la barra quan estiguis a punt."
-                    : "Sessió en pausa");
+                Set(PauseMessage(manager.PauseReason));
             }
             else
             {
                 // La calibracion escribe sus propias instrucciones: hay que devolverlas.
                 if (manager.State == SessionState.Calibrating) Set(textBeforePause);
                 else ShowState(manager.State);
+            }
+        }
+
+        private static string PauseMessage(PauseReason reason)
+        {
+            switch (reason)
+            {
+                case PauseReason.BarReleased:
+                    return "Sessió en pausa.\nTorna a agafar-te a la barra quan estiguis a punt.";
+                case PauseReason.Patient:
+                    return "Sessió en pausa.\nPosa la mà a «Continua» quan estiguis a punt.";
+                default:
+                    return "Sessió en pausa";
             }
         }
 

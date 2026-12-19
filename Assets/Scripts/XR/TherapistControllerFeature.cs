@@ -23,7 +23,9 @@ namespace IntoTheBlue
     /// Por defecto el visor solo sigue una cosa u otra. Activa dos extensiones de Meta:
     ///  - XR_META_simultaneous_hands_and_controllers: manos y mandos a la vez.
     ///  - XR_META_detached_controllers: los botones de un mando que no esta en la mano de quien lleva el visor.
+    /// Sin esto, al coger un mando el visor deja de seguir las manos y desaparecen del juego.
     /// Se activa en Project Settings > XR Plug-in Management > OpenXR > Android.
+    /// Quest Link no lo admite: al probar desde el editor hay que dejar los mandos para ver las manos.
     /// Si el visor no lo admite, la funcion se desactiva sola y el resto sigue igual.
     /// </summary>
 #if UNITY_EDITOR
