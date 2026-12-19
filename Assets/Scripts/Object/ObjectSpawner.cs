@@ -21,6 +21,10 @@ namespace IntoTheBlue
         [Tooltip("Metros delante del paciente a los que se cruza la zona de contacto.")]
         [SerializeField, Min(0.1f)] private float touchDistance = 0.5f;
 
+        [Tooltip("Los peces de los lados salen mas abiertos de lo que llegan, para que se vea de lejos por donde vienen. " +
+                 "1 = van en paralelo.")]
+        [SerializeField, Min(1f)] private float startSpread = 2.5f;
+
         [Header("Seguir la mirada del paciente")]
         [Tooltip("Grados que tiene que girarse el paciente para que los objetos cambien de direccion. " +
                  "Tiene que ser mayor que el giro normal al mirar un objeto que pasa por el lado.")]
@@ -59,6 +63,7 @@ namespace IntoTheBlue
         private int unresolved;
         private int cycleIndex;
         private int practiceObjects;
+        private readonly List<int> lanes = new List<int>();
 
         // Direccion y posicion del paciente que usan los objetos nuevos.
         private Vector3 frameOrigin = Vector3.zero;
@@ -75,6 +80,7 @@ namespace IntoTheBlue
             config = gameConfig;
             calibration = calibrationService;
             cycleIndex = 0;
+            lanes.Clear();
 
             CapturePlayerFrame();
 
@@ -120,6 +126,9 @@ namespace IntoTheBlue
             if (loop == null || Time.deltaTime <= 0f) return;
             if (!TryReadHead(out Vector3 position, out Vector3 forward)) return;
             if (position.y < calibration.StandingHeadY - crouchMargin) return;
+
+            // Al ir a por un pez de un lado el paciente se gira y se inclina: no es que haya cambiado de sitio.
+            if (active.Exists(o => o != null && o.State == ObjectState.Touchable)) return;
 
             float blend = 1f - Mathf.Exp(-Time.deltaTime / gazeSmoothing);
             gazePosition = Vector3.Lerp(gazePosition, position, blend);
@@ -223,19 +232,20 @@ namespace IntoTheBlue
         private void Spawn(TargetObject prefab)
         {
             float height = NextHeight();
-            float lane = config.PickLane();
             float radius = prefab.RadiusForBaseScale(config.difficulty.objectScale);
 
             FollowPlayer();
             Vector3 right = Vector3.Cross(Vector3.up, frameForward);
 
-            Vector3 target = frameOrigin + frameForward * touchDistance
-                             + right * (lane * config.difficulty.laneOffset);
+            float side = NextSide();
+
+            Vector3 target = frameOrigin + frameForward * touchDistance + right * side;
             target.y = calibration.TargetWorldY(height, radius);
-            Vector3 start = target + frameForward * spawnDistance;
+            Vector3 start = target + frameForward * spawnDistance + right * (side * (startSpread - 1f));
 
             TargetObject obj = Instantiate(prefab, start, Quaternion.identity);
-            obj.Initialize(start, target, config.difficulty.objectSpeed, config.difficulty.objectScale, height);
+            obj.Initialize(start, target, config.difficulty.objectSpeed, config.difficulty.objectScale, height,
+                config.difficulty.movement);
 
             obj.OnTouched += HandleTouched;
             obj.OnMissed += HandleMissed;
@@ -245,6 +255,21 @@ namespace IntoTheBlue
             unresolved++;
 
             OnObjectSpawned?.Invoke(obj);
+        }
+
+        /// <summary>Metros hacia la derecha (o la izquierda, si es negativo) por los que llega el siguiente objeto.</summary>
+        private float NextSide()
+        {
+            // Se reparten por tandas barajadas: salen todos los lados sin que se pueda adivinar el siguiente.
+            if (lanes.Count == 0) lanes.AddRange(config.LaneRound());
+            int index = UnityEngine.Random.Range(0, lanes.Count);
+            int lane = lanes[index];
+            lanes.RemoveAt(index);
+
+            // La altura da una idea de lo que alcanzan los brazos: a los pacientes bajos les llegan mas cerca.
+            const float referenceHeadY = 1.65f;
+            float build = Mathf.Clamp(calibration.StandingHeadY / referenceHeadY, 0.75f, 1.1f);
+            return config.LaneToMeters(lane) * build * UnityEngine.Random.Range(0.85f, 1f);
         }
 
         private float NextHeight()

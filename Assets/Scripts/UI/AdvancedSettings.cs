@@ -9,6 +9,7 @@ namespace IntoTheBlue
     {
         [SerializeField] private TherapistMenu menu;
         [SerializeField] private FishCatalog fishCatalog;
+        [SerializeField] private MapCycle maps;
         [SerializeField] private SettingRow rowPrefab;
         [SerializeField] private Transform sessionColumn;
         [SerializeField] private Transform objectsColumn;
@@ -44,7 +45,7 @@ namespace IntoTheBlue
             Transform c = sessionColumn;
 
             Add(c, "Número de pacient", () => config.patientId, ChangePatient);
-            Add(c, "Objectes al costat", () => names[config.EffectiveObjectSide.ToString()],
+            Add(c, "Més peixos al costat", () => names[config.EffectiveObjectSide.ToString()],
                 d => config.objectSide = NextObjectSide(d),
                 () => !config.UsesBubbles);
             Add(c, "Temps de joc", () => $"{config.session.totalMinutes:0} min",
@@ -57,6 +58,20 @@ namespace IntoTheBlue
                 d => Step(ref config.session.restSeconds, d, 5f, 5f, 300f));
             Add(c, "Missió de prova", () => YesNo(config.session.practice),
                 d => config.session.practice = !config.session.practice);
+            Add(c, "Mapa", () => maps.DisplayName(config.map), ChangeMap);
+            Add(c, "Moviment dels peixos", () => Percent(config.difficulty.movement),
+                d => Step(ref config.difficulty.movement, d, 0.2f, 0f, 3f),
+                () => !config.UsesBubbles);
+            Add(c, "Separació lateral", () => $"{config.difficulty.laneOffset * 100f:0} cm",
+                d => Step(ref config.difficulty.laneOffset, d, 0.05f, 0f, 0.6f),
+                () => !config.UsesBubbles);
+        }
+
+        /// <summary>El fondo cambia al momento, para que el terapeuta vea lo que elige.</summary>
+        private void ChangeMap(int direction)
+        {
+            config.map = maps.NextId(config.map, direction);
+            maps.ShowForMission(1, config.map);
         }
 
         private void BuildObjectRows()

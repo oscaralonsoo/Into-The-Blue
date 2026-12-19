@@ -173,10 +173,12 @@ namespace IntoTheBlue
                         ? "Tocarà peixos amb la mà esquerra, agafat amb la dreta."
                         : "Tocarà peixos amb la mà dreta, agafat amb l'esquerra.";
                 default:
-                    if (Config.EffectiveObjectSide == ObjectSide.Both) return "Tocarà peixos pels dos costats.";
+                    if (Config.EffectiveObjectSide == ObjectSide.Both) return "Tocarà peixos a banda i banda, per igual.";
                     bool left = (Config.EffectiveObjectSide == ObjectSide.Affected) ==
                                 (Config.AffectedSide == BodySide.Left);
-                    return left ? "Tocarà peixos pel costat esquerre." : "Tocarà peixos pel costat dret.";
+                    return left
+                        ? "Tocarà peixos a banda i banda, més a l'esquerra."
+                        : "Tocarà peixos a banda i banda, més a la dreta.";
             }
         }
 

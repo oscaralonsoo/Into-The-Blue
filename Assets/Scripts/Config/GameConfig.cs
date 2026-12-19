@@ -14,13 +14,16 @@ namespace IntoTheBlue
     [Serializable]
     public class GameConfig
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         public int version = CurrentVersion;
         public string patientId = "P-001";
         public string mode = "c";
         public string affectedSide = "right";
         public string objectSide = "affected";
+
+        /// <summary>Id del mapa (ver Assets/Environment/Maps). Vacio = cambia en cada mision.</summary>
+        public string map = "";
 
         public SessionSettings session = new SessionSettings();
         public DifficultySettings difficulty = new DifficultySettings();
@@ -51,7 +54,11 @@ namespace IntoTheBlue
             public float fixedHeight = 0.5f;
             public float objectScale = 1.3f;
 
-            public float laneOffset = 0.2f;
+            /// <summary>Metros a cada lado del centro por los que llegan los peces, para un paciente de 1,75 m.</summary>
+            public float laneOffset = 0.45f;
+
+            /// <summary>Cuanto se exageran las curvas de los peces: 1 = las de su prefab.</summary>
+            public float movement = 1.6f;
 
             public HeightPattern Pattern => ParseEnum(heightPattern, HeightPattern.Cycle);
 
@@ -79,6 +86,20 @@ namespace IntoTheBlue
                 heightMin = preset.heightMin;
                 heightMax = preset.heightMax;
                 heightPattern = preset.heightPattern;
+                laneOffset = preset.laneOffset;
+                movement = preset.movement;
+            }
+
+            /// <summary>Antes de la version 5 los peces venian casi centrados y con poco movimiento.</summary>
+            public void UpdateMovement()
+            {
+                var preset = new DifficultySettings();
+                foreach (DifficultyLevel level in Enum.GetValues(typeof(DifficultyLevel)))
+                {
+                    if (Same(objectSpeed, ForLevel(level).objectSpeed)) preset = ForLevel(level);
+                }
+                laneOffset = preset.laneOffset;
+                movement = preset.movement;
             }
 
             // El nivel medio son los valores por defecto de esta clase.
@@ -90,13 +111,15 @@ namespace IntoTheBlue
                         return new DifficultySettings
                         {
                             objectSpeed = 0.6f, spawnIntervalMin = 4f, spawnIntervalMax = 6f,
-                            objectScale = 1.6f, heightMin = 0.4f
+                            objectScale = 1.6f, heightMin = 0.4f,
+                            laneOffset = 0.35f, movement = 1f
                         };
                     case DifficultyLevel.Intense:
                         return new DifficultySettings
                         {
                             objectSpeed = 1.1f, spawnIntervalMin = 2f, spawnIntervalMax = 4f,
-                            objectScale = 1.1f, heightMin = 0f
+                            objectScale = 1.1f, heightMin = 0f,
+                            laneOffset = 0.55f, movement = 2.2f
                         };
                     default:
                         return new DifficultySettings();
@@ -106,7 +129,8 @@ namespace IntoTheBlue
             private bool Matches(DifficultySettings other) =>
                 Same(objectSpeed, other.objectSpeed) && Same(objectScale, other.objectScale) &&
                 Same(spawnIntervalMin, other.spawnIntervalMin) && Same(spawnIntervalMax, other.spawnIntervalMax) &&
-                Same(heightMin, other.heightMin) && Same(heightMax, other.heightMax) && Pattern == other.Pattern;
+                Same(heightMin, other.heightMin) && Same(heightMax, other.heightMax) &&
+                Same(laneOffset, other.laneOffset) && Same(movement, other.movement) && Pattern == other.Pattern;
 
             private static bool Same(float a, float b) => Mathf.Abs(a - b) < 0.01f;
         }
@@ -160,23 +184,37 @@ namespace IntoTheBlue
             }
         }
 
-        public float PickLane()
+        /// <summary>
+        /// Una tanda de lados: -1 izquierda, 0 centro, 1 derecha. El lado elegido sale la mitad de las veces,
+        /// y el centro y el otro lado el resto, para que el paciente vaya cambiando el peso de pierna.
+        /// </summary>
+        public int[] LaneRound()
         {
-            if (Mode == GameMode.A) return 0f;
+            if (UsesBubbles) return new[] { 0 };
+            if (EffectiveObjectSide == ObjectSide.Both) return new[] { -1, 0, 1 };
 
-            BodySide affected = AffectedSide;
-            switch (EffectiveObjectSide)
-            {
-                case ObjectSide.Affected: return SideToLane(affected);
-                case ObjectSide.LessAffected: return SideToLane(Opposite(affected));
-                default: return UnityEngine.Random.value < 0.5f ? -1f : 1f;
-            }
+            int main = SideToLane(EffectiveObjectSide == ObjectSide.Affected ? AffectedSide : Opposite(AffectedSide));
+            return new[] { main, main, 0, -main };
+        }
+
+        /// <summary>
+        /// Metros hacia el lado para esa posicion. Con una mano en la barra, el lado contrario queda mas cerca
+        /// para que la mano libre llegue cruzando.
+        /// </summary>
+        public float LaneToMeters(int lane)
+        {
+            const float crossedReach = 0.4f;
+
+            BodySide? free = FreeHand;
+            bool crossed = free.HasValue && lane == -SideToLane(free.Value);
+            return lane * difficulty.laneOffset * (crossed ? crossedReach : 1f);
         }
 
         public void Validate()
         {
             version = CurrentVersion;
             patientId ??= string.Empty;
+            map ??= string.Empty;
 
             session ??= new SessionSettings();
             difficulty ??= new DifficultySettings();
@@ -208,6 +246,7 @@ namespace IntoTheBlue
             difficulty.fixedHeight = Mathf.Clamp(difficulty.fixedHeight, difficulty.heightMin, difficulty.heightMax);
             difficulty.objectScale = Mathf.Clamp(difficulty.objectScale, 0.8f, 3f);
             difficulty.laneOffset = Mathf.Clamp(difficulty.laneOffset, 0f, 0.6f);
+            difficulty.movement = Mathf.Clamp(difficulty.movement, 0f, 3f);
 
             feedback.visualIntensity = Mathf.Clamp01(feedback.visualIntensity);
             feedback.audioIntensity = Mathf.Clamp01(feedback.audioIntensity);
@@ -236,6 +275,7 @@ namespace IntoTheBlue
                 if (config.version < 3) config.ResetHeights();
                 // Antes solo existia la sardina.
                 if (config.version < 4) config.enabledFishTypes = new GameConfig().enabledFishTypes;
+                if (config.version < 5) config.difficulty?.UpdateMovement();
                 config.Validate();
                 return config;
             }
@@ -308,7 +348,7 @@ namespace IntoTheBlue
         private static BodySide Opposite(BodySide side) =>
             side == BodySide.Left ? BodySide.Right : BodySide.Left;
 
-        private static float SideToLane(BodySide side) => side == BodySide.Left ? -1f : 1f;
+        private static int SideToLane(BodySide side) => side == BodySide.Left ? -1 : 1;
 
         private static string Camel(string s) =>
             string.IsNullOrEmpty(s) ? s : char.ToLowerInvariant(s[0]) + s.Substring(1);

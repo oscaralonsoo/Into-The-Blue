@@ -78,6 +78,7 @@ namespace IntoTheBlue
         private Vector3 right = Vector3.right;
         private Vector3 fullScale = Vector3.one;
         private float speed;
+        private float movement = 1f;
         private float approachDistance;
         private float traveled;
         private float elapsed;
@@ -92,8 +93,10 @@ namespace IntoTheBlue
         /// <summary>
         /// Lo llama el spawner justo despues de instanciar el objeto.
         /// target = punto en el que cruza la zona de contacto (su altura ya en metros).
+        /// movement = cuanto se exagera el desvio del trayecto, segun la dificultad.
         /// </summary>
-        public void Initialize(Vector3 start, Vector3 target, float baseSpeed, float baseScale, float targetHeight)
+        public void Initialize(Vector3 start, Vector3 target, float baseSpeed, float baseScale, float targetHeight,
+            float movement = 1f)
         {
             Vector3 delta = target - start;
             approachDistance = Mathf.Max(0.1f, delta.magnitude);
@@ -106,6 +109,7 @@ namespace IntoTheBlue
             fullScale = Vector3.one * (baseScale * scale);
             transform.localScale = fullScale;
 
+            this.movement = movement;
             TargetHeight = targetHeight;
             ReactionTime = -1f;
             seed = UnityEngine.Random.value;
@@ -211,7 +215,7 @@ namespace IntoTheBlue
             if (State == ObjectState.Approaching)
             {
                 float progress = Mathf.Clamp01(traveled / approachDistance);
-                Vector2 offset = GetOffset(progress, elapsed) * DetourWeight();
+                Vector2 offset = GetOffset(progress, elapsed) * (movement * DetourWeight());
                 position += right * offset.x + Vector3.up * offset.y;
                 OnApproach(Mathf.Clamp01(traveled / Mathf.Max(0.1f, approachDistance - zoneHalfDepth)));
             }

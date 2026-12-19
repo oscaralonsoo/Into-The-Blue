@@ -7,7 +7,7 @@ namespace IntoTheBlue
     [RequireComponent(typeof(TargetObject))]
     public class TouchFeedback : MonoBehaviour
     {
-        [Tooltip("Vacio = todos los renderers de los hijos.")]
+        [Tooltip("Vacio = todas las mallas de los hijos (la estela no).")]
         [SerializeField] private Renderer[] renderers;
         [SerializeField] private Color flashColor = new Color(1f, 1f, 0.6f);
         [SerializeField, Range(0f, 2f)] private float glowStrength = 0.6f;
@@ -26,7 +26,7 @@ namespace IntoTheBlue
         {
             target = GetComponent<TargetObject>();
             if (renderers == null || renderers.Length == 0)
-                renderers = GetComponentsInChildren<Renderer>();
+                renderers = GetComponentsInChildren<MeshRenderer>();
 
             target.OnTouched += HandleTouched;
         }
