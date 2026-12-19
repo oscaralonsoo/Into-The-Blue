@@ -63,10 +63,16 @@ namespace IntoTheBlue
             BodySide? free = config.FreeHand;   // modo B: solo la mano libre. Otros modos: null = las dos
 
             if ((free == null || free == BodySide.Left) && TryPalm(handSystem.leftHand, out Vector3 left))
-                TouchAt(left, handRadius, TouchSource.LeftHand);
+                HandAt(left, TouchSource.LeftHand);
 
             if ((free == null || free == BodySide.Right) && TryPalm(handSystem.rightHand, out Vector3 right))
-                TouchAt(right, handRadius, TouchSource.RightHand);
+                HandAt(right, TouchSource.RightHand);
+        }
+
+        private void HandAt(Vector3 palm, TouchSource source)
+        {
+            if (spawner.Jellyfish != null) spawner.Jellyfish.CheckHand(palm, handRadius);
+            TouchAt(palm, handRadius, source);
         }
 
         private void TouchAt(Vector3 point, float radius, TouchSource source)

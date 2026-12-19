@@ -48,6 +48,8 @@ namespace IntoTheBlue
             manager.OnMissionEnded += HandleMissionEnded;
             manager.OnPauseChanged += HandlePause;
             manager.OnObjectResolved += HandleObject;
+            manager.OnSharkResolved += HandleShark;
+            manager.OnJellyfishResolved += HandleJellyfish;
             manager.OnSessionFinished += HandleFinished;
             touchDetector.OnTouch += HandleTouch;
         }
@@ -58,6 +60,8 @@ namespace IntoTheBlue
             manager.OnMissionEnded -= HandleMissionEnded;
             manager.OnPauseChanged -= HandlePause;
             manager.OnObjectResolved -= HandleObject;
+            manager.OnSharkResolved -= HandleShark;
+            manager.OnJellyfishResolved -= HandleJellyfish;
             manager.OnSessionFinished -= HandleFinished;
             touchDetector.OnTouch -= HandleTouch;
         }
@@ -153,6 +157,20 @@ namespace IntoTheBlue
             });
         }
 
+        private void HandleShark(bool dodged)
+        {
+            if (manager.State != SessionState.Mission) return;
+            if (dodged) mission.sharksDodged++;
+            else mission.sharksHit++;
+        }
+
+        private void HandleJellyfish(bool avoided)
+        {
+            if (manager.State != SessionState.Mission) return;
+            if (avoided) mission.jellyfishAvoided++;
+            else mission.jellyfishTouched++;
+        }
+
         // Llega justo despues de HandleObject, con el mismo objeto.
         private void HandleTouch(TargetObject obj, TouchSource source)
         {
@@ -237,6 +255,10 @@ namespace IntoTheBlue
             Report.restSeconds = Round((float)Report.restSeconds);
             Report.objectsTouched = Report.missions.Sum(m => m.touched);
             Report.objectsMissed = Report.missions.Sum(m => m.missed);
+            Report.sharksDodged = Report.missions.Sum(m => m.sharksDodged);
+            Report.sharksHit = Report.missions.Sum(m => m.sharksHit);
+            Report.jellyfishAvoided = Report.missions.Sum(m => m.jellyfishAvoided);
+            Report.jellyfishTouched = Report.missions.Sum(m => m.jellyfishTouched);
             Report.repetitions = Report.repetitionList.Count;
             Report.barReleases = manager.BarReleaseCount;
             Report.maxDepth = Report.missions.Select(m => m.maxDepth).DefaultIfEmpty().Max();

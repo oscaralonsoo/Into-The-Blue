@@ -14,7 +14,7 @@ namespace IntoTheBlue
     [Serializable]
     public class GameConfig
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 7;
 
         public int version = CurrentVersion;
         public string patientId = "P-001";
@@ -60,6 +60,15 @@ namespace IntoTheBlue
             /// <summary>Cuanto se exageran las curvas de los peces: 1 = las de su prefab.</summary>
             public float movement = 1.6f;
 
+            /// <summary>Tiburones que hay que esquivar en cada mision. 0 = ninguno.</summary>
+            public int sharks = 2;
+
+            /// <summary>Cuanto hay que agacharse para esquivarlos: 1 = el minimo calibrado.</summary>
+            public float sharkDepth = 0.55f;
+
+            /// <summary>Medusas que hay que evitar en cada mision, como mucho (modos B y C). 0 = ninguna.</summary>
+            public int jellyfish = 1;
+
             public HeightPattern Pattern => ParseEnum(heightPattern, HeightPattern.Cycle);
 
             /// <summary>Nivel que coincide con los valores actuales, o null si se han ajustado uno a uno.</summary>
@@ -88,18 +97,36 @@ namespace IntoTheBlue
                 heightPattern = preset.heightPattern;
                 laneOffset = preset.laneOffset;
                 movement = preset.movement;
+                sharks = preset.sharks;
+                sharkDepth = preset.sharkDepth;
+                jellyfish = preset.jellyfish;
             }
 
             /// <summary>Antes de la version 5 los peces venian casi centrados y con poco movimiento.</summary>
             public void UpdateMovement()
             {
-                var preset = new DifficultySettings();
-                foreach (DifficultyLevel level in Enum.GetValues(typeof(DifficultyLevel)))
-                {
-                    if (Same(objectSpeed, ForLevel(level).objectSpeed)) preset = ForLevel(level);
-                }
+                DifficultySettings preset = ClosestLevel();
                 laneOffset = preset.laneOffset;
                 movement = preset.movement;
+            }
+
+            /// <summary>Antes de la version 7 no habia tiburones ni medusas.</summary>
+            public void UpdateObstacles()
+            {
+                DifficultySettings preset = ClosestLevel();
+                sharks = preset.sharks;
+                sharkDepth = preset.sharkDepth;
+                jellyfish = preset.jellyfish;
+            }
+
+            /// <summary>Nivel con la misma velocidad, o el medio si se ha ajustado a mano.</summary>
+            private DifficultySettings ClosestLevel()
+            {
+                foreach (DifficultyLevel level in Enum.GetValues(typeof(DifficultyLevel)))
+                {
+                    if (Same(objectSpeed, ForLevel(level).objectSpeed)) return ForLevel(level);
+                }
+                return new DifficultySettings();
             }
 
             // El nivel medio son los valores por defecto de esta clase.
@@ -112,14 +139,16 @@ namespace IntoTheBlue
                         {
                             objectSpeed = 0.6f, spawnIntervalMin = 4f, spawnIntervalMax = 6f,
                             objectScale = 1.6f, heightMin = 0.4f,
-                            laneOffset = 0.35f, movement = 1f
+                            laneOffset = 0.35f, movement = 1f,
+                            sharks = 1, sharkDepth = 0.4f
                         };
                     case DifficultyLevel.Intense:
                         return new DifficultySettings
                         {
                             objectSpeed = 1.1f, spawnIntervalMin = 2f, spawnIntervalMax = 4f,
                             objectScale = 1.1f, heightMin = 0f,
-                            laneOffset = 0.55f, movement = 2.2f
+                            laneOffset = 0.55f, movement = 2.2f,
+                            sharks = 3, sharkDepth = 0.7f, jellyfish = 2
                         };
                     default:
                         return new DifficultySettings();
@@ -130,7 +159,9 @@ namespace IntoTheBlue
                 Same(objectSpeed, other.objectSpeed) && Same(objectScale, other.objectScale) &&
                 Same(spawnIntervalMin, other.spawnIntervalMin) && Same(spawnIntervalMax, other.spawnIntervalMax) &&
                 Same(heightMin, other.heightMin) && Same(heightMax, other.heightMax) &&
-                Same(laneOffset, other.laneOffset) && Same(movement, other.movement) && Pattern == other.Pattern;
+                Same(laneOffset, other.laneOffset) && Same(movement, other.movement) &&
+                sharks == other.sharks && Same(sharkDepth, other.sharkDepth) &&
+                jellyfish == other.jellyfish && Pattern == other.Pattern;
 
             private static bool Same(float a, float b) => Mathf.Abs(a - b) < 0.01f;
         }
@@ -247,6 +278,9 @@ namespace IntoTheBlue
             difficulty.objectScale = Mathf.Clamp(difficulty.objectScale, 0.8f, 3f);
             difficulty.laneOffset = Mathf.Clamp(difficulty.laneOffset, 0f, 0.6f);
             difficulty.movement = Mathf.Clamp(difficulty.movement, 0f, 3f);
+            difficulty.sharks = Mathf.Clamp(difficulty.sharks, 0, 3);
+            difficulty.jellyfish = Mathf.Clamp(difficulty.jellyfish, 0, 3);
+            difficulty.sharkDepth = Mathf.Clamp(difficulty.sharkDepth, 0.3f, 0.9f);
 
             feedback.visualIntensity = Mathf.Clamp01(feedback.visualIntensity);
             feedback.audioIntensity = Mathf.Clamp01(feedback.audioIntensity);
@@ -276,6 +310,7 @@ namespace IntoTheBlue
                 // Antes solo existia la sardina.
                 if (config.version < 4) config.enabledFishTypes = new GameConfig().enabledFishTypes;
                 if (config.version < 5) config.difficulty?.UpdateMovement();
+                if (config.version < 7) config.difficulty?.UpdateObstacles();
                 config.Validate();
                 return config;
             }

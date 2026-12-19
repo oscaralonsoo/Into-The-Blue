@@ -54,7 +54,12 @@ MonoBehaviour:
     clip: {fileID: 0}
   - text: "Sessi\xF3 en pausa.\nTorna a agafar-te a la barra quan estiguis a punt."
     clip: {fileID: 0}
-  - text: "Sessi\xF3 en pausa.\nPosa la m\xE0 a \xABContinua\xBB quan estiguis a punt."
+  - text: "Sessi\xF3 en pausa.\nPosa la m\xE0 a \xABContinua\xBB quan estiguis a
+      punt."
     clip: {fileID: 0}
   - text: "Sessi\xF3 acabada. Molt bona feina!\nJa et pots treure el visor."
+    clip: {fileID: 0}
+  - text: "Ve un taur\xF3!\nAjup-te i deixa'l passar per sobre."
+    clip: {fileID: 0}
+  - text: "Una medusa!\nNo la toquis amb les mans."
     clip: {fileID: 0}

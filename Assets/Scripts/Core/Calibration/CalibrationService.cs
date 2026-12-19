@@ -26,6 +26,10 @@ namespace IntoTheBlue
         [Tooltip("Cuanto se solapa la burbuja con la cabeza para que el contacto sea facil.")]
         [SerializeField, Min(0f)] private float margin = 0.03f;
 
+        [Header("Tiburon")]
+        [Tooltip("Metros que hay que bajar la cabeza, como mucho, para esquivarlo.")]
+        [SerializeField, Min(0.1f)] private float maxHeadDrop = 0.4f;
+
         public bool IsCalibrated { get; private set; }
 
         public float HeadRadius => headRadius;
@@ -87,6 +91,18 @@ namespace IntoTheBlue
         }
 
         public float StandingHeadY => Current.standingHeadY;
+
+        /// <summary>
+        /// Altura por debajo de la que tiene que quedar la cabeza para esquivar algo que viene de frente.
+        /// depth = parte de lo que el paciente ha bajado en la calibracion: 0 = de pie, 1 = su minimo.
+        /// Con las manos se usa lo que ha bajado la mano, por eso hay un tope en metros.
+        /// </summary>
+        public float ClearanceWorldY(float depth)
+        {
+            float range = Current.restY - Current.lowY;
+            float drop = Mathf.Min(depth * range, maxHeadDrop);
+            return StandingHeadY - drop + headRadius;
+        }
 
         /// <summary>0 = de pie, 1 = minimo calibrado. Para las metricas.</summary>
         public float ToDepth(float worldY) => Current.WorldYToDepth(worldY);

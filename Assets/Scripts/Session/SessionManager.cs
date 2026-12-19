@@ -103,9 +103,20 @@ namespace IntoTheBlue
         /// <summary>Un objeto ha terminado: true = tocado, false = no tocado.</summary>
         public event Action<TargetObject, bool> OnObjectResolved;
 
+        /// <summary>Viene un tiburon y hay que agacharse.</summary>
+        public event Action OnSharkWarning;
+
+        /// <summary>true = esquivado, false = le ha rozado. Tambien en la mision de prueba.</summary>
+        public event Action<bool> OnSharkResolved;
+
+        /// <summary>Llega una medusa: no hay que tocarla.</summary>
+        public event Action OnJellyfishArriving;
+
+        /// <summary>true = evitada, false = la mano la ha tocado. Tambien en la mision de prueba.</summary>
+        public event Action<bool> OnJellyfishResolved;
+
         private Coroutine runner;
         private bool skipRest;
-        private int practiceResolved;
 
         private void Start()
         {
@@ -114,12 +125,24 @@ namespace IntoTheBlue
 
         private void OnEnable()
         {
-            if (spawner != null) spawner.OnObjectResolved += HandleObjectResolved;
+            if (spawner == null) return;
+            spawner.OnObjectResolved += HandleObjectResolved;
+            spawner.OnSharkWarning += HandleSharkWarning;
+            spawner.OnSharkResolved += HandleSharkResolved;
+            spawner.OnJellyfishArriving += HandleJellyfishArriving;
+            spawner.OnJellyfishResolved += HandleJellyfishResolved;
         }
 
         private void OnDisable()
         {
-            if (spawner != null) spawner.OnObjectResolved -= HandleObjectResolved;
+            if (spawner != null)
+            {
+                spawner.OnObjectResolved -= HandleObjectResolved;
+                spawner.OnSharkWarning -= HandleSharkWarning;
+                spawner.OnSharkResolved -= HandleSharkResolved;
+                spawner.OnJellyfishArriving -= HandleJellyfishArriving;
+                spawner.OnJellyfishResolved -= HandleJellyfishResolved;
+            }
             if (IsPaused) SetPaused(false);
         }
 
@@ -253,9 +276,8 @@ namespace IntoTheBlue
             if (Config.UsesBars) yield return WaitForBars();
 
             SetState(SessionState.Practice);
-            practiceResolved = 0;
             spawner.BeginMission(Config, calibration, practiceObjects);
-            while (practiceResolved < practiceObjects) yield return null;
+            while (spawner.IsSpawning || spawner.ActiveCount > 0) yield return null;
 
             // Deja terminar el destello del ultimo objeto.
             yield return CountDown(1f, false);
@@ -338,13 +360,14 @@ namespace IntoTheBlue
             OnPauseChanged?.Invoke(paused);
         }
 
+        private void HandleSharkWarning() => OnSharkWarning?.Invoke();
+        private void HandleSharkResolved(bool dodged) => OnSharkResolved?.Invoke(dodged);
+        private void HandleJellyfishArriving() => OnJellyfishArriving?.Invoke();
+        private void HandleJellyfishResolved(bool avoided) => OnJellyfishResolved?.Invoke(avoided);
+
         private void HandleObjectResolved(TargetObject obj, bool touched)
         {
-            if (State == SessionState.Practice)
-            {
-                practiceResolved++;
-                return;
-            }
+            if (State == SessionState.Practice) return;
 
             if (touched) TouchedCount++;
             else MissedCount++;

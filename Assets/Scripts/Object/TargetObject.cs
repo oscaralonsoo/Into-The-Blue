@@ -65,6 +65,9 @@ namespace IntoTheBlue
         /// <summary>Altura objetivo normalizada (0-1) que se le pidio al paciente. Para las metricas.</summary>
         public float TargetHeight { get; private set; }
 
+        /// <summary>Punto en el que cruza la zona de contacto.</summary>
+        public Vector3 TargetPoint { get; private set; }
+
         /// <summary>Segundos dentro de la zona hasta el contacto. -1 si no se ha tocado.</summary>
         public float ReactionTime { get; private set; } = -1f;
 
@@ -111,6 +114,7 @@ namespace IntoTheBlue
 
             this.movement = movement;
             TargetHeight = targetHeight;
+            TargetPoint = target;
             ReactionTime = -1f;
             seed = UnityEngine.Random.value;
             basePosition = start;

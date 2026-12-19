@@ -9,6 +9,14 @@ namespace IntoTheBlue
         [SerializeField] private TMP_Text text;
         [SerializeField, Min(0f)] private float missionMessageSeconds = 2f;
         [SerializeField, Min(0f)] private float practiceMessageSeconds = 4f;
+        [SerializeField, Min(0f)] private float jellyfishMessageSeconds = 5f;
+
+        [Tooltip("El aviso del tiburon sale mas abajo, para que no lo tape. En unidades del canvas.")]
+        [SerializeField, Min(0f)] private float sharkTextDrop = 175f;
+
+        private const string SharkWarning = "Ve un tauró!\nAjup-te i deixa'l passar per sobre.";
+
+        private const string JellyfishMessage = "Una medusa!\nNo la toquis amb les mans.";
 
         private string textBeforePause = "";
 
@@ -17,6 +25,9 @@ namespace IntoTheBlue
             if (manager == null) return;
             manager.OnStateChanged += ShowState;
             manager.OnPauseChanged += HandlePause;
+            manager.OnSharkWarning += ShowSharkWarning;
+            manager.OnSharkResolved += HideSharkWarning;
+            manager.OnJellyfishArriving += ShowJellyfishMessage;
         }
 
         private void OnDisable()
@@ -24,6 +35,9 @@ namespace IntoTheBlue
             if (manager == null) return;
             manager.OnStateChanged -= ShowState;
             manager.OnPauseChanged -= HandlePause;
+            manager.OnSharkWarning -= ShowSharkWarning;
+            manager.OnSharkResolved -= HideSharkWarning;
+            manager.OnJellyfishArriving -= ShowJellyfishMessage;
         }
 
         private void ShowState(SessionState state)
@@ -63,6 +77,21 @@ namespace IntoTheBlue
             }
         }
 
+        private void ShowSharkWarning()
+        {
+            CancelInvoke(nameof(Clear));
+            Set(SharkWarning);
+        }
+
+        private void HideSharkWarning(bool dodged) => Clear();
+
+        private void ShowJellyfishMessage()
+        {
+            CancelInvoke(nameof(Clear));
+            Set(JellyfishMessage);
+            Invoke(nameof(Clear), jellyfishMessageSeconds);
+        }
+
         private static string InstructionsFor(GameMode mode)
         {
             switch (mode)
@@ -87,7 +116,8 @@ namespace IntoTheBlue
             else
             {
                 // La calibracion escribe sus propias instrucciones: hay que devolverlas.
-                if (manager.State == SessionState.Calibrating) Set(textBeforePause);
+                bool keep = manager.State == SessionState.Calibrating || textBeforePause == SharkWarning;
+                if (keep) Set(textBeforePause);
                 else ShowState(manager.State);
             }
         }
@@ -109,7 +139,9 @@ namespace IntoTheBlue
 
         private void Set(string value)
         {
-            if (text != null) text.text = value;
+            if (text == null) return;
+            text.text = value;
+            text.rectTransform.anchoredPosition = value == SharkWarning ? Vector2.down * sharkTextDrop : Vector2.zero;
         }
     }
 }

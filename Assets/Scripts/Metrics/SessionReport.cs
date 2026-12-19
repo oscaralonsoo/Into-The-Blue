@@ -36,6 +36,10 @@ namespace IntoTheBlue
         // ---- Resultados ----
         public int objectsTouched;
         public int objectsMissed;
+        public int sharksDodged;
+        public int sharksHit;
+        public int jellyfishAvoided;
+        public int jellyfishTouched;
         public int repetitions;
         /// <summary>Incluye las de la mision de prueba.</summary>
         public int barReleases;
@@ -71,6 +75,10 @@ namespace IntoTheBlue
             public double playSeconds;
             public int touched;
             public int missed;
+            public int sharksDodged;
+            public int sharksHit;
+            public int jellyfishAvoided;
+            public int jellyfishTouched;
             public int repetitions;
             public int barReleases;
             public double maxDepth;

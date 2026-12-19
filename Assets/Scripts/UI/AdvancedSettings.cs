@@ -58,6 +58,8 @@ namespace IntoTheBlue
                 d => Step(ref config.session.restSeconds, d, 5f, 5f, 300f));
             Add(c, "Missió de prova", () => YesNo(config.session.practice),
                 d => config.session.practice = !config.session.practice);
+            Add(c, "Veu de les instruccions", () => YesNo(config.session.voice),
+                d => config.session.voice = !config.session.voice);
             Add(c, "Mapa", () => maps.DisplayName(config.map), ChangeMap);
             Add(c, "Moviment dels peixos", () => Percent(config.difficulty.movement),
                 d => Step(ref config.difficulty.movement, d, 0.2f, 0f, 3f),
@@ -96,12 +98,18 @@ namespace IntoTheBlue
                 () => config.difficulty.Pattern != HeightPattern.Fixed);
             Add(c, "Alçada fixa", () => Percent(config.difficulty.fixedHeight), ChangeFixedHeight,
                 () => config.difficulty.Pattern == HeightPattern.Fixed);
+            Add(c, "Taurons per esquivar", () => config.difficulty.sharks == 0 ? "Cap" : $"{config.difficulty.sharks} per missió",
+                d => config.difficulty.sharks = Mathf.Clamp(config.difficulty.sharks + d, 0, 3));
+            Add(c, "Ajupir-se pel tauró", () => Percent(config.difficulty.sharkDepth),
+                d => Step(ref config.difficulty.sharkDepth, d, 0.1f, 0.3f, 0.9f),
+                () => config.difficulty.sharks > 0);
+            Add(c, "Meduses per evitar", () => config.difficulty.jellyfish == 0 ? "Cap" : $"{config.difficulty.jellyfish} per missió",
+                d => config.difficulty.jellyfish = Mathf.Clamp(config.difficulty.jellyfish + d, 0, 3),
+                () => !config.UsesBubbles);
             Add(c, "Efectes visuals", () => Feedback(config.feedback.visual, config.feedback.visualIntensity),
                 d => ChangeFeedback(ref config.feedback.visual, ref config.feedback.visualIntensity, d));
             Add(c, "Efectes de so", () => Feedback(config.feedback.audio, config.feedback.audioIntensity),
                 d => ChangeFeedback(ref config.feedback.audio, ref config.feedback.audioIntensity, d));
-            Add(c, "Veu de les instruccions", () => YesNo(config.session.voice),
-                d => config.session.voice = !config.session.voice);
         }
 
         /// <summary>Una sola especie o todas. Con una seleccion a medida en el JSON se muestran sus nombres.</summary>

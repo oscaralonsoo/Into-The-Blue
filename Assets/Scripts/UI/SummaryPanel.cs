@@ -55,6 +55,10 @@ namespace IntoTheBlue
             Line("Missions completades", $"{r.missionsCompleted} de {r.missionsPlanned}");
             Line("Descansos", r.restsSkipped > 0 ? $"{r.restsTaken} ({r.restsSkipped} escurçats)" : $"{r.restsTaken}");
             Line("Objectes tocats", $"{r.objectsTouched} de {r.objectsTouched + r.objectsMissed}");
+            int sharks = r.sharksDodged + r.sharksHit;
+            if (sharks > 0) Line("Taurons esquivats", $"{r.sharksDodged} de {sharks}");
+            int jellyfish = r.jellyfishAvoided + r.jellyfishTouched;
+            if (jellyfish > 0) Line("Meduses evitades", $"{r.jellyfishAvoided} de {jellyfish}");
             Line("Repeticions", $"{r.repetitions}");
             Line("Temps entre repeticions", Seconds(r.averageSecondsBetweenRepetitions));
             Line("Temps de reacció", Seconds(r.averageReactionSeconds));

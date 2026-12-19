@@ -2238,6 +2238,7 @@ MonoBehaviour:
   floorClearance: 0.1
   headRadius: 0.12
   margin: 0.03
+  maxHeadDrop: 0.4
 --- !u!1 &599893050
 GameObject:
   m_ObjectHideFlags: 0
@@ -3975,6 +3976,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.ObjectSpawner
   fishCatalog: {fileID: 11400000, guid: 2909f5fdd2100cf419e37a480518fcdf, type: 2}
   bubblePrefab: {fileID: 8854678767679538659, guid: 3bf7849c693e90c49bef896721033ed0, type: 3}
+  sharkPrefab: {fileID: 2482608561408279475, guid: ffc9713fe4ecf394796400e6b584f745, type: 3}
+  jellyfishPrefab: {fileID: 2553838316013920797, guid: a1378096403340849b3a986c2353e83c, type: 3}
   head: {fileID: 0}
   spawnDistance: 6
   touchDistance: 0.5
@@ -3985,6 +3988,14 @@ MonoBehaviour:
   crouchMargin: 0.15
   firstSpawnDelay: 1.5
   cycleSteps: 5
+  sharkDistance: 9
+  sharkSpeed: 1.4
+  sharkClearSeconds: 3
+  jellyfishHeight: 0.65
+  jellyfishGap: 0.12
+  pauseButton: {fileID: 1437189393}
+  pauseClearance: 0.1
+  jellyfishBeforeShark: 8
 --- !u!1 &811857728
 GameObject:
   m_ObjectHideFlags: 0
@@ -4369,6 +4380,8 @@ MonoBehaviour:
   text: {fileID: 638944301}
   missionMessageSeconds: 2
   practiceMessageSeconds: 4
+  jellyfishMessageSeconds: 5
+  sharkTextDrop: 175
 --- !u!1001 &871927392
 PrefabInstance:
   m_ObjectHideFlags: 0
