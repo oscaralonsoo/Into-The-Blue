@@ -32,6 +32,9 @@ namespace IntoTheBlue
         [Tooltip("Multiplica el tamano base (difficulty.objectScale).")]
         [SerializeField, Range(0.5f, 3f)] private float scale = 1f;
 
+        [Tooltip("Grados que puede girarse como maximo respecto a la direccion del paciente.")]
+        [SerializeField, Range(0f, 60f)] private float maxTurn = 40f;
+
         [Header("Zona de contacto")]
         [Tooltip("Metros, antes y despues del punto objetivo, durante los que se puede tocar.")]
         [SerializeField, Min(0.1f)] private float zoneHalfDepth = 0.4f;
@@ -126,6 +129,15 @@ namespace IntoTheBlue
         /// <param name="time">Segundos desde que salio.</param>
         protected abstract Vector2 GetOffset(float progress, float time);
 
+        /// <summary>
+        /// Cambios de ritmo: 1 = velocidad normal. Debe dar 1 de media, para que tarde lo mismo en llegar.
+        /// Dentro de la zona de contacto siempre va a velocidad normal.
+        /// </summary>
+        protected virtual float GetSpeedFactor(float time) => 1f;
+
+        /// <summary>Se llama cada frame mientras se acerca. progress: 0 al salir, 1 al entrar en la zona.</summary>
+        protected virtual void OnApproach(float progress) { }
+
         /// <summary>Gancho para sonido, brillo o particulas al tocar. Vacio por defecto.</summary>
         protected virtual void OnTouchedFeedback() { }
 
@@ -185,6 +197,9 @@ namespace IntoTheBlue
         private void Advance(float dt)
         {
             float step = speed * dt;
+            if (State == ObjectState.Approaching)
+                step *= Mathf.Max(0f, Mathf.Lerp(1f, GetSpeedFactor(elapsed), DetourWeight()));
+
             basePosition += direction * step;
             traveled += step;
         }
@@ -196,26 +211,40 @@ namespace IntoTheBlue
             if (State == ObjectState.Approaching)
             {
                 float progress = Mathf.Clamp01(traveled / approachDistance);
-                Vector2 offset = GetOffset(progress, elapsed) * ConvergenceWeight();
+                Vector2 offset = GetOffset(progress, elapsed) * DetourWeight();
                 position += right * offset.x + Vector3.up * offset.y;
+                OnApproach(Mathf.Clamp01(traveled / Mathf.Max(0.1f, approachDistance - zoneHalfDepth)));
             }
 
+            Turn(position - transform.position);
             transform.position = position;
+        }
+
+        /// <summary>Gira hacia donde nada, pero sin dejar nunca de estar de cara al paciente.</summary>
+        private void Turn(Vector3 movement)
+        {
+            if (Time.deltaTime <= 0f) return;
+
+            Vector3 forward = movement.sqrMagnitude > 0.0000001f ? movement : direction;
+            forward = Vector3.RotateTowards(direction, forward, maxTurn * Mathf.Deg2Rad, 0f);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(forward),
+                1f - Mathf.Exp(-8f * Time.deltaTime));
         }
 
         /// <summary>
         /// 1 = desvio completo, 0 = ninguno. Se anula del todo al entrar en la zona de contacto,
         /// asi la altura objetivo (y la posicion lateral) son exactas cuando se puede tocar.
         /// </summary>
-        private float ConvergenceWeight()
+        private float DetourWeight()
         {
             const float convergeStart = 0.6f;
+            const float startDistance = 1f;
 
             float entryDistance = Mathf.Max(0.1f, approachDistance - zoneHalfDepth);
             float q = traveled / entryDistance;
 
             if (q >= 1f) return 0f;
-            if (q <= convergeStart) return 1f;
+            if (q <= convergeStart) return Mathf.SmoothStep(0f, 1f, traveled / startDistance);
 
             float t = (q - convergeStart) / (1f - convergeStart);
             return 1f - t * t * (3f - 2f * t);   // smoothstep

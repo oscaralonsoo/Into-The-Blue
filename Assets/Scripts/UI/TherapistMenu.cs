@@ -9,6 +9,7 @@ namespace IntoTheBlue
     public class TherapistMenu : MonoBehaviour
     {
         [SerializeField] private GameFlow flow;
+        [SerializeField] private FishCatalog fishCatalog;
         [SerializeField] private SettingRow rowPrefab;
         [SerializeField] private Transform sessionColumn;
         [SerializeField] private Transform objectsColumn;
@@ -79,6 +80,7 @@ namespace IntoTheBlue
         {
             Transform c = objectsColumn;
 
+            Add(c, "Peixos", FishName, ChangeFish, () => !config.UsesBubbles);
             Add(c, "Velocitat", () => $"{config.difficulty.objectSpeed:0.0} m/s",
                 d => Step(ref config.difficulty.objectSpeed, d, 0.1f, 0.4f, 2f));
             Add(c, "Quantitat", () =>
@@ -102,6 +104,39 @@ namespace IntoTheBlue
                 d => ChangeFeedback(ref config.feedback.audio, ref config.feedback.audioIntensity, d));
             Add(c, "Veu de les instruccions", () => YesNo(config.session.voice),
                 d => config.session.voice = !config.session.voice);
+        }
+
+        /// <summary>Una sola especie o todas. Con una seleccion a medida en el JSON se muestran sus nombres.</summary>
+        private string FishName()
+        {
+            List<Fish> enabled = fishCatalog.ResolveEnabled(config.enabledFishTypes);
+            return enabled.Count == fishCatalog.Prefabs.Count
+                ? "Tots"
+                : string.Join(", ", enabled.ConvertAll(fish => fish.DisplayName));
+        }
+
+        private void ChangeFish(int direction)
+        {
+            // Posicion 0 = todas; 1, 2, 3... = una especie.
+            IReadOnlyList<Fish> all = fishCatalog.Prefabs;
+            List<Fish> enabled = fishCatalog.ResolveEnabled(config.enabledFishTypes);
+            int current = enabled.Count == 1 ? IndexOf(all, enabled[0]) + 1 : 0;
+            int next = (current + direction + all.Count + 1) % (all.Count + 1);
+
+            config.enabledFishTypes.Clear();
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (next == 0 || next == i + 1) config.enabledFishTypes.Add(all[i].Id);
+            }
+        }
+
+        private static int IndexOf(IReadOnlyList<Fish> all, Fish fish)
+        {
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i] == fish) return i;
+            }
+            return -1;
         }
 
         private void ChangePatient(int direction)

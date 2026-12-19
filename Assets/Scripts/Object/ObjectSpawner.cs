@@ -21,6 +21,21 @@ namespace IntoTheBlue
         [Tooltip("Metros delante del paciente a los que se cruza la zona de contacto.")]
         [SerializeField, Min(0.1f)] private float touchDistance = 0.5f;
 
+        [Header("Seguir la mirada del paciente")]
+        [Tooltip("Grados que tiene que girarse el paciente para que los objetos cambien de direccion. " +
+                 "Tiene que ser mayor que el giro normal al mirar un objeto que pasa por el lado.")]
+        [SerializeField, Range(10f, 90f)] private float turnTolerance = 30f;
+
+        [Tooltip("Metros que tiene que desplazarse el paciente para que los objetos vayan a su nueva posicion.")]
+        [SerializeField, Min(0.1f)] private float moveTolerance = 0.3f;
+
+        [Tooltip("Segundos de suavizado, para ignorar miradas rapidas hacia un lado.")]
+        [SerializeField, Min(0.05f)] private float gazeSmoothing = 0.7f;
+
+        [Tooltip("Metros por debajo de la altura de pie a partir de los que se considera agachado. " +
+                 "Agachado no se actualiza la direccion, porque la cabeza se inclina hacia delante.")]
+        [SerializeField, Min(0.05f)] private float crouchMargin = 0.15f;
+
         [Header("Ritmo")]
         [Tooltip("Segundos hasta el primer objeto de cada mision.")]
         [SerializeField, Min(0f)] private float firstSpawnDelay = 1.5f;
@@ -45,11 +60,11 @@ namespace IntoTheBlue
         private int cycleIndex;
         private int practiceObjects;
 
-        private CalibrationData frameCalibration;
-        private bool hasFrame;
+        // Direccion y posicion del paciente que usan los objetos nuevos.
         private Vector3 frameOrigin = Vector3.zero;
         private Vector3 frameForward = Vector3.forward;
-        private Vector3 frameRight = Vector3.right;
+        private Vector3 gazePosition;
+        private Vector3 gazeForward = Vector3.forward;
 
         public void BeginMission(GameConfig gameConfig, CalibrationService calibrationService, int practice = 0)
         {
@@ -61,7 +76,7 @@ namespace IntoTheBlue
             calibration = calibrationService;
             cycleIndex = 0;
 
-            if (!hasFrame || frameCalibration != calibration.Data) CapturePlayerFrame();
+            CapturePlayerFrame();
 
             if (config.UsesBubbles)
             {
@@ -87,25 +102,53 @@ namespace IntoTheBlue
             loop = StartCoroutine(SpawnLoop());
         }
 
+        /// <summary>Toma ahora mismo la posicion del paciente y hacia donde mira.</summary>
         public void CapturePlayerFrame()
         {
-            Transform source = head;
-            if (source == null && Camera.main != null) source = Camera.main.transform;
-
-            if (source == null)
+            if (!TryReadHead(out Vector3 position, out Vector3 forward))
             {
                 UnityEngine.Debug.LogError("[ObjectSpawner] No hay cabeza asignada ni Camera.main.");
                 return;
             }
 
-            Vector3 flat = source.forward;
-            flat.y = 0f;
+            frameOrigin = gazePosition = position;
+            frameForward = gazeForward = forward;
+        }
 
-            frameOrigin = source.position;
-            frameForward = flat.sqrMagnitude > 0.0001f ? flat.normalized : Vector3.forward;
-            frameRight = Vector3.Cross(Vector3.up, frameForward);
-            frameCalibration = calibration != null ? calibration.Data : null;
-            hasFrame = true;
+        private void Update()
+        {
+            if (loop == null || Time.deltaTime <= 0f) return;
+            if (!TryReadHead(out Vector3 position, out Vector3 forward)) return;
+            if (position.y < calibration.StandingHeadY - crouchMargin) return;
+
+            float blend = 1f - Mathf.Exp(-Time.deltaTime / gazeSmoothing);
+            gazePosition = Vector3.Lerp(gazePosition, position, blend);
+            gazeForward = Vector3.RotateTowards(gazeForward, forward,
+                Vector3.Angle(gazeForward, forward) * Mathf.Deg2Rad * blend, 0f);
+        }
+
+        /// <summary>
+        /// Se llama antes de crear cada objeto. Solo cambia si el paciente se ha girado o movido de verdad:
+        /// si siguiera cada mirada, mirar un pez que pasa por el lado desviaria el siguiente y acabaria girando.
+        /// </summary>
+        private void FollowPlayer()
+        {
+            if (Vector3.Angle(frameForward, gazeForward) > turnTolerance) frameForward = gazeForward;
+
+            Vector3 moved = gazePosition - frameOrigin;
+            moved.y = 0f;
+            if (moved.magnitude > moveTolerance) frameOrigin = gazePosition;
+        }
+
+        private bool TryReadHead(out Vector3 position, out Vector3 forward)
+        {
+            Transform source = head;
+            if (source == null && Camera.main != null) source = Camera.main.transform;
+
+            position = source != null ? source.position : Vector3.zero;
+            // A partir del eje derecho: tambien vale si el paciente mira hacia el suelo.
+            forward = source != null ? Vector3.Cross(source.right, Vector3.up).normalized : Vector3.zero;
+            return forward != Vector3.zero;
         }
 
         public void StopSpawning()
@@ -181,10 +224,13 @@ namespace IntoTheBlue
         {
             float height = NextHeight();
             float lane = config.PickLane();
-            float radius = config.UsesBubbles ? prefab.RadiusForBaseScale(config.difficulty.objectScale) : 0f;
+            float radius = prefab.RadiusForBaseScale(config.difficulty.objectScale);
+
+            FollowPlayer();
+            Vector3 right = Vector3.Cross(Vector3.up, frameForward);
 
             Vector3 target = frameOrigin + frameForward * touchDistance
-                             + frameRight * (lane * config.difficulty.laneOffset);
+                             + right * (lane * config.difficulty.laneOffset);
             target.y = calibration.TargetWorldY(height, radius);
             Vector3 start = target + frameForward * spawnDistance;
 

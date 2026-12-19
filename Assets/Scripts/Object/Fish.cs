@@ -5,7 +5,7 @@ namespace IntoTheBlue
     /// <summary>
     /// Base de todas las especies de pez (modos B y C: se tocan con la mano).
     /// Para crear una especie nueva: heredar de Fish, devolver su Id y sobrescribir GetOffset
-    /// (ver Sardina, Anguila y PezGlobo). Despues crear el prefab y anadirlo al FishCatalog.
+    /// (ver Sardine, Eel, Pufferfish, Angelfish y Clownfish). Despues crear el prefab y anadirlo al FishCatalog.
     /// </summary>
     public abstract class Fish : TargetObject
     {

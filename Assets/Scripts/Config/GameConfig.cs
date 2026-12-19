@@ -13,7 +13,7 @@ namespace IntoTheBlue
     [Serializable]
     public class GameConfig
     {
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 4;
 
         public int version = CurrentVersion;
         public string patientId = "P-001";
@@ -25,7 +25,7 @@ namespace IntoTheBlue
         public DifficultySettings difficulty = new DifficultySettings();
         public FeedbackSettings feedback = new FeedbackSettings();
 
-        public List<string> enabledFishTypes = new List<string> { "sardine" };
+        public List<string> enabledFishTypes = new List<string> { "sardine", "eel", "pufferfish", "angelfish", "clownfish" };
 
         [Serializable]
         public class SessionSettings
@@ -44,9 +44,9 @@ namespace IntoTheBlue
             public float objectSpeed = 0.8f;
             public float spawnIntervalMin = 3f;
             public float spawnIntervalMax = 5f;
-            public float heightMin = 0.2f;
-            public float heightMax = 0.8f;
-            public string heightPattern = "cycle";
+            public float heightMin = 0.1f;
+            public float heightMax = 1f;
+            public string heightPattern = "alternate";
             public float fixedHeight = 0.5f;
             public float objectScale = 1.3f;
 
@@ -177,6 +177,9 @@ namespace IntoTheBlue
                 }
 
                 var config = JsonUtility.FromJson<GameConfig>(File.ReadAllText(path)) ?? new GameConfig();
+                if (config.version < 3) config.ResetHeights();
+                // Antes solo existia la sardina.
+                if (config.version < 4) config.enabledFishTypes = new GameConfig().enabledFishTypes;
                 config.Validate();
                 return config;
             }
@@ -185,6 +188,18 @@ namespace IntoTheBlue
                 UnityEngine.Debug.LogWarning($"[GameConfig] No se pudo leer '{path}': {e.Message}. Se usan valores por defecto.");
                 return new GameConfig();
             }
+        }
+
+        /// <summary>Antes de la version 3 las alturas se median con otra escala: se vuelve a los valores nuevos.</summary>
+        private void ResetHeights()
+        {
+            if (difficulty == null) return;
+
+            var defaults = new DifficultySettings();
+            difficulty.heightMin = defaults.heightMin;
+            difficulty.heightMax = defaults.heightMax;
+            difficulty.heightPattern = defaults.heightPattern;
+            difficulty.fixedHeight = defaults.fixedHeight;
         }
 
         public void Save(string path = null)

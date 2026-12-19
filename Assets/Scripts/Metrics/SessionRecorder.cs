@@ -193,8 +193,8 @@ namespace IntoTheBlue
             height = Mathf.Lerp(height, y, blend);
             hasHeight = true;
 
-            // InverseLerp ya limita al rango calibrado.
-            float depth = 1f - calibration.ToNormalizedHeight(height);
+            // Ya limitado al rango calibrado. Levantar el brazo no cuenta como agacharse.
+            float depth = calibration.ToDepth(height);
             mission.maxDepth = Math.Max(mission.maxDepth, Round(depth));
             if (Report.lowestHeight == 0 || height < Report.lowestHeight) Report.lowestHeight = Round(height);
 

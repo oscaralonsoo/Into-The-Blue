@@ -13,8 +13,11 @@ namespace IntoTheBlue
         [SerializeField] private HandCalibration handCalibration;
 
         [Header("Peces (modos B y C)")]
-        [Tooltip("Punto alto del rango. 0 = mano en reposo (muslo), 1 = alcance maximo. 0.35 queda por la cintura o el pecho.")]
+        [Tooltip("Minimo para el punto alto: 0 = mano en reposo (muslo), 1 = alcance maximo. Normalmente queda mas arriba, donde no se llega agachado.")]
         [SerializeField, Range(0f, 1f)] private float reachFraction = 0.35f;
+
+        [Tooltip("Metros por encima del suelo a los que puede ir el centro de un pez, como minimo.")]
+        [SerializeField, Min(0f)] private float floorClearance = 0.1f;
 
         [Header("Burbujas (modo A)")]
         [Tooltip("Radio de la cabeza del paciente. Mismo valor por defecto que CrouchCalibration.BubbleWorldY.")]
@@ -64,19 +67,31 @@ namespace IntoTheBlue
         {
             Cleanup();
             usesBubbles = config.UsesBubbles;
-            Finish(CalibrationData.Default);
+            Finish(usesBubbles ? new CalibrationData(1.2f, 1.6f, 1.6f, 1.6f) : CalibrationData.Default);
         }
 
-        public float TargetWorldY(float normalizedHeight, float objectRadius = 0f)
+        /// <summary>
+        /// Altura del centro de un objeto para que el paciente tenga que llevar la cabeza o la mano
+        /// a la altura pedida. Se toca por el borde, asi que el centro se aparta un radio.
+        /// </summary>
+        public float TargetWorldY(float normalizedHeight, float objectRadius)
         {
-            var data = Data ?? CalibrationData.Default;
-            float y = data.HeightToWorldY(normalizedHeight);
+            float y = Current.HeightToWorldY(normalizedHeight);
 
-            if (usesBubbles) y += -headRadius - objectRadius + margin;
-            return y;
+            if (usesBubbles) return y - headRadius - objectRadius + margin;
+
+            // Peces bajos: un radio por debajo de la mano. Peces altos: un radio por encima.
+            float away = Mathf.Clamp((normalizedHeight - 0.5f) / 0.15f, -1f, 1f);
+            float floor = xrOrigin != null ? xrOrigin.transform.position.y : 0f;
+            return Mathf.Max(y + away * objectRadius, floor + floorClearance);
         }
-        public float ToNormalizedHeight(float worldY) =>
-            (Data ?? CalibrationData.Default).WorldYToHeight(worldY);
+
+        public float StandingHeadY => Current.standingHeadY;
+
+        /// <summary>0 = de pie, 1 = minimo calibrado. Para las metricas.</summary>
+        public float ToDepth(float worldY) => Current.WorldYToDepth(worldY);
+
+        private CalibrationData Current => Data ?? CalibrationData.Default;
 
         private void BeginHead()
         {
@@ -107,7 +122,7 @@ namespace IntoTheBlue
             float low = xrOrigin.transform.TransformPoint(new Vector3(0f, headCalibration.LowestHeight, 0f)).y;
             float high = xrOrigin.transform.TransformPoint(new Vector3(0f, headCalibration.StandingHeight, 0f)).y;
 
-            var data = new CalibrationData(low, high, high);
+            var data = new CalibrationData(low, high, high, high);
             if (!data.IsValid)
             {
                 WarnRepeat(data);
@@ -121,8 +136,17 @@ namespace IntoTheBlue
 
         private void OnHandCalibrated()
         {
-            float high = Mathf.Lerp(handCalibration.RestY, handCalibration.HighY, reachFraction);
-            var data = new CalibrationData(handCalibration.LowY, high, handCalibration.StandingHeadY);
+            float rest = handCalibration.RestY;
+            float low = handCalibration.LowY;
+            float reach = handCalibration.HighY;
+
+            // Agachado del todo se llega a (alcance - lo que ha bajado): por encima de ahi hay que levantarse.
+            // Nunca por encima de los ojos, para no forzar el hombro.
+            float crouchedReach = reach - (rest - low);
+            float high = Mathf.Max(crouchedReach, Mathf.Lerp(rest, reach, reachFraction));
+            high = Mathf.Min(high, reach, handCalibration.StandingHeadY);
+
+            var data = new CalibrationData(low, rest, high, handCalibration.StandingHeadY);
             if (!data.IsValid)
             {
                 WarnRepeat(data);
@@ -136,14 +160,14 @@ namespace IntoTheBlue
 
         private static void WarnRepeat(CalibrationData data) =>
             UnityEngine.Debug.LogWarning(
-                $"[CalibrationService] Rango muy pequeno ({data.highY - data.lowY:F2} m). Se repite la calibracion.");
+                $"[CalibrationService] Rango muy pequeno ({data.restY - data.lowY:F2} m). Se repite la calibracion.");
 
         private void Finish(CalibrationData data)
         {
             Data = data;
             IsCalibrated = true;
             UnityEngine.Debug.Log(
-                $"[CalibrationService] Rango: {data.lowY:F2} m .. {data.highY:F2} m. Cabeza de pie: {data.standingHeadY:F2} m");
+                $"[CalibrationService] Rango: {data.lowY:F2} m .. {data.highY:F2} m (reposo {data.restY:F2} m). Cabeza de pie: {data.standingHeadY:F2} m");
             OnCalibrated?.Invoke(data);
         }
 

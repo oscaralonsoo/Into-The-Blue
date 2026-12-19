@@ -1548,6 +1548,7 @@ MonoBehaviour:
   headCalibration: {fileID: 1525551735}
   handCalibration: {fileID: 768803098}
   reachFraction: 0.35
+  floorClearance: 0.1
   headRadius: 0.12
   margin: 0.03
 --- !u!1 &638944299
@@ -2357,6 +2358,10 @@ MonoBehaviour:
   head: {fileID: 0}
   spawnDistance: 6
   touchDistance: 0.5
+  turnTolerance: 30
+  moveTolerance: 0.3
+  gazeSmoothing: 0.7
+  crouchMargin: 0.15
   firstSpawnDelay: 1.5
   cycleSteps: 5
 --- !u!1 &811857728
@@ -4193,6 +4198,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.TherapistMenu
   flow: {fileID: 1654157588}
+  fishCatalog: {fileID: 11400000, guid: 2909f5fdd2100cf419e37a480518fcdf, type: 2}
   rowPrefab: {fileID: 1392695423041495787, guid: 8cca5f959bb87af45b10fafe013fd41e, type: 3}
   sessionColumn: {fileID: 1201330922}
   objectsColumn: {fileID: 193775597}
@@ -4304,7 +4310,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 1.3}
-  m_SizeDelta: {x: 1720, y: 1200}
+  m_SizeDelta: {x: 1720, y: 1290}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1563439282
 GameObject:

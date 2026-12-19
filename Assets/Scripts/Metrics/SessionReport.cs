@@ -85,7 +85,7 @@ namespace IntoTheBlue
             public bool touched;
             /// <summary>Head, LeftHand o RightHand. Vacio si no se ha tocado.</summary>
             public string touchedBy = "";
-            /// <summary>Altura pedida: 0 = minimo calibrado, 1 = de pie.</summary>
+            /// <summary>Altura pedida: 0 = minimo calibrado, 1 = punto mas alto.</summary>
             public double targetHeight;
             /// <summary>Desde que se puede tocar hasta el contacto. -1 si no se ha tocado.</summary>
             public double reactionSeconds;

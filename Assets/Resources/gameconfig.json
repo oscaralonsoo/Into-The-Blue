@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 4,
   "patientId": "P-001",
   "mode": "c",
   "affectedSide": "right",
@@ -16,7 +16,7 @@
     "objectSpeed": 0.8,
     "spawnIntervalMin": 3.0,
     "spawnIntervalMax": 5.0,
-    "heightMin": 0.15,
+    "heightMin": 0.1,
     "heightMax": 1.0,
     "heightPattern": "alternate",
     "fixedHeight": 0.5,
@@ -29,5 +29,5 @@
     "visualIntensity": 1.0,
     "audioIntensity": 1.0
   },
-  "enabledFishTypes": [ "sardine" ]
+  "enabledFishTypes": [ "sardine", "eel", "pufferfish", "angelfish", "clownfish" ]
 }

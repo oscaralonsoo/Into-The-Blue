@@ -14,3 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.FishCatalog
   prefabs:
   - {fileID: 6105582469392373518, guid: 019ab39eef7e8d247a93e9f31c7e6a17, type: 3}
+  - {fileID: 3649634647371018530, guid: ed8046e7d1a71c244bffebfd0f20457f, type: 3}
+  - {fileID: 893728500115362189, guid: 2f3c394eb0173e945b97581c47cad21f, type: 3}
+  - {fileID: 5382071437757585139, guid: 03908eb774abb6e4a81c5dda22604c51, type: 3}
+  - {fileID: 4015699784073395691, guid: 1111aae181c05a9448886b856fc87097, type: 3}

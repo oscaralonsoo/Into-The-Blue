@@ -10,12 +10,15 @@ namespace IntoTheBlue
         [Tooltip("Vacio = todos los renderers de los hijos.")]
         [SerializeField] private Renderer[] renderers;
         [SerializeField] private Color flashColor = new Color(1f, 1f, 0.6f);
+        [SerializeField, Range(0f, 2f)] private float glowStrength = 0.6f;
         [SerializeField, Min(1f)] private float popScale = 1.25f;
         [SerializeField, Min(0.05f)] private float duration = 0.2f;
 
         [Header("Sonido")]
         [SerializeField] private AudioClip clip;
         [SerializeField, Range(0f, 1f)] private float volume = 1f;
+
+        private static readonly int GlowColor = Shader.PropertyToID("_GlowColor");
 
         private TargetObject target;
 
@@ -55,7 +58,7 @@ namespace IntoTheBlue
             {
                 if (renderers[i] == null) continue;
                 materials[i] = renderers[i].material;
-                original[i] = materials[i].color;
+                if (!materials[i].HasProperty(GlowColor)) original[i] = materials[i].color;
             }
 
             Vector3 startScale = transform.localScale;
@@ -70,7 +73,12 @@ namespace IntoTheBlue
 
                 for (int i = 0; i < materials.Length; i++)
                 {
-                    if (materials[i] != null)
+                    if (materials[i] == null) continue;
+
+                    // Los peces con textura se iluminan; los demas materiales cambian de color.
+                    if (materials[i].HasProperty(GlowColor))
+                        materials[i].SetColor(GlowColor, flashColor * (t * intensity * glowStrength));
+                    else
                         materials[i].color = Color.Lerp(original[i], flashColor, t * intensity);
                 }
 
