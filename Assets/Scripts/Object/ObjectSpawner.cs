@@ -57,6 +57,22 @@ namespace IntoTheBlue
         [Tooltip("Segundos sin peces antes y despues de que llegue, para que solo haya que pensar en agacharse.")]
         [SerializeField, Min(0f)] private float sharkClearSeconds = 3f;
 
+        [Header("Banco de peces")]
+        [SerializeField, Range(3, 10)] private int schoolSize = 6;
+        [Tooltip("Tamano de cada pececito respecto a un pez normal.")]
+        [SerializeField, Range(0.3f, 1f)] private float schoolScale = 0.55f;
+        [Tooltip("Segundos entre el primero y el ultimo: es lo que dura el gesto.")]
+        [SerializeField, Min(0.5f)] private float schoolSweepSeconds = 2.2f;
+        [Tooltip("Altura por la que llega el primero y el ultimo, dentro de las alturas elegidas por el terapeuta.")]
+        [SerializeField, Range(0f, 1f)] private float schoolFirstHeight = 0.8f;
+        [SerializeField, Range(0f, 1f)] private float schoolLastHeight = 0.35f;
+        [Tooltip("Metros a cada lado, como minimo, para que el gesto sea amplio.")]
+        [SerializeField, Min(0f)] private float schoolMinSide = 0.2f;
+        [Tooltip("Salen mas juntos de lo que llegan: 1 = igual de separados.")]
+        [SerializeField, Range(0.2f, 1f)] private float schoolStartSpread = 0.5f;
+        [Tooltip("Segundos sin otros peces antes y despues.")]
+        [SerializeField, Min(0f)] private float schoolClearSeconds = 2f;
+
         [Header("Medusa")]
         [Tooltip("Altura en la que flota: entre los peces bajos y los altos.")]
         [SerializeField, Range(0f, 1f)] private float jellyfishHeight = 0.65f;
@@ -90,6 +106,9 @@ namespace IntoTheBlue
         /// <summary>true = esquivado, false = le ha rozado.</summary>
         public event Action<bool> OnSharkResolved;
 
+        /// <summary>Llega un banco de peces.</summary>
+        public event Action OnSchoolArriving;
+
         /// <summary>Llega una medusa.</summary>
         public event Action OnJellyfishArriving;
 
@@ -106,6 +125,8 @@ namespace IntoTheBlue
         private bool sharkResolved;
         private float lastObjectArrival;
         private float sharkArrival;
+        private float schoolArrival;
+        private bool schoolFromRight;
         private GameObject jellyfishObject;
         private float jellyfishEnd;
         private int cycleIndex;
@@ -128,7 +149,8 @@ namespace IntoTheBlue
             calibration = calibrationService;
             cycleIndex = 0;
             lanes.Clear();
-            lastObjectArrival = sharkArrival = float.NegativeInfinity;
+            lastObjectArrival = sharkArrival = schoolArrival = float.NegativeInfinity;
+            schoolFromRight = UnityEngine.Random.value < 0.5f;
 
             CapturePlayerFrame();
 
@@ -264,6 +286,12 @@ namespace IntoTheBlue
                 if (i == 1 && Jellies > 0) TrySendJellyfish();
             }
 
+            if (Schools > 0)
+            {
+                while (Jellyfish != null) yield return null;
+                yield return SendSchool();
+            }
+
             // El primer tiburon sale en la prueba, donde no cuenta si le roza.
             if (config.difficulty.sharks > 0) yield return SendShark();
         }
@@ -278,6 +306,7 @@ namespace IntoTheBlue
             int sharks = Mathf.Min(config.difficulty.sharks, Mathf.FloorToInt(config.session.missionSeconds / minSecondsPerShark));
             int sharksSent = 0;
             int jelliesSent = 0;
+            int schoolsSent = 0;
             float SharkTime(int index) => start + config.session.missionSeconds * (index + 1) / (sharks + 1);
 
             yield return new WaitForSeconds(firstSpawnDelay);
@@ -290,14 +319,23 @@ namespace IntoTheBlue
                     yield return SendShark();
                 }
 
+                float sharkTime = sharksSent < sharks ? SharkTime(sharksSent) : float.PositiveInfinity;
+                bool schoolDue = schoolsSent < Schools && Jellyfish == null
+                    && Time.time >= start + config.session.missionSeconds * (schoolsSent + 0.25f) / Schools;
+                if (schoolDue && HasTimeForSchool(end, sharkTime))
+                {
+                    schoolsSent++;
+                    yield return SendSchool();
+                }
+
                 bool jellyfishDue = jelliesSent < Jellies && Jellyfish == null
                     && Time.time >= start + config.session.missionSeconds * (jelliesSent + 0.1f) / Jellies;
-                float nextShark = sharksSent < sharks ? SharkTime(sharksSent) : float.PositiveInfinity;
-                if (jellyfishDue && HasTimeForJellyfish(end, nextShark) && TrySendJellyfish()) jelliesSent++;
+                if (jellyfishDue && HasTimeForJellyfish(end, sharkTime) && TrySendJellyfish()) jelliesSent++;
 
                 TargetObject prefab = ChoosePrefab();
                 float travelTime = TravelTime(prefab);
-                while (Time.time + travelTime < sharkArrival + sharkClearSeconds) yield return null;
+                float clearTime = Mathf.Max(sharkArrival + sharkClearSeconds, schoolArrival + schoolClearSeconds);
+                while (Time.time + travelTime < clearTime) yield return null;
                 if (Time.time + travelTime > end) yield break;
 
                 Spawn(prefab);
@@ -346,6 +384,70 @@ namespace IntoTheBlue
             OnSharkResolved?.Invoke(dodged);
         }
 
+        /// <summary>Bancos por mision. En el modo A no hay: se tocan con la mano.</summary>
+        private int Schools => config.UsesBubbles ? 0 : config.difficulty.schools;
+
+        /// <summary>Cabe entero antes del final de la mision y del siguiente tiburon.</summary>
+        private bool HasTimeForSchool(float missionEnd, float nextShark)
+        {
+            float slowest = 0f;
+            foreach (Fish fish in enabledFish) slowest = Mathf.Max(slowest, TravelTime(fish));
+
+            float first = Mathf.Max(Time.time + slowest, lastObjectArrival + schoolClearSeconds,
+                sharkArrival + sharkClearSeconds);
+            return first + schoolSweepSeconds + 1f <= Mathf.Min(missionEnd, nextShark - sharkClearSeconds);
+        }
+
+        /// <summary>
+        /// Varios pececitos de la misma especie en diagonal, de un lado al otro y de arriba abajo. Llegan uno detras
+        /// de otro, de manera que siguiendolos con la mano se hace un solo gesto amplio que baja las rodillas.
+        /// </summary>
+        private IEnumerator SendSchool()
+        {
+            Fish prefab = FishCatalog.PickWeighted(enabledFish);
+            float travel = TravelTime(prefab);
+            float clearTime = Mathf.Max(lastObjectArrival + schoolClearSeconds, sharkArrival + sharkClearSeconds);
+            while (Time.time + travel < clearTime) yield return null;
+
+            FollowPlayer();
+            GameConfig.DifficultySettings d = config.difficulty;
+            float scale = d.objectScale * schoolScale;
+            float radius = prefab.RadiusForBaseScale(scale);
+            float speed = d.objectSpeed * prefab.SpeedMultiplier;
+            float left = Mathf.Min(LaneSide(-1), -schoolMinSide);
+            float right = Mathf.Max(LaneSide(1), schoolMinSide);
+            float middle = (left + right) * 0.5f;
+            float seed = UnityEngine.Random.value;
+
+            // Cada vez empieza por un lado.
+            schoolFromRight = !schoolFromRight;
+
+            for (int i = 0; i < schoolSize; i++)
+            {
+                float t = (float)i / (schoolSize - 1);
+                float side = Mathf.Lerp(left, right, schoolFromRight ? 1f - t : t);
+                float height = SchoolHeight(Mathf.SmoothStep(0f, 1f, t));
+
+                Vector3 target = PointAt(side, calibration.TargetWorldY(height, radius));
+                Vector3 start = PointAt(Mathf.Lerp(middle, side, schoolStartSpread),
+                    Mathf.Lerp(calibration.TargetWorldY(SchoolHeight(0.5f), radius), target.y, schoolStartSpread));
+                start += frameForward * (spawnDistance + speed * schoolSweepSeconds * t);
+
+                Create(prefab, start, target, scale, height, seed).InSchool = true;
+            }
+
+            schoolArrival = lastObjectArrival = Time.time + travel + schoolSweepSeconds;
+            OnSchoolArriving?.Invoke();
+            yield return new WaitForSeconds(schoolSweepSeconds);
+        }
+
+        private float SchoolHeight(float t)
+        {
+            GameConfig.DifficultySettings d = config.difficulty;
+            if (d.Pattern == HeightPattern.Fixed) return d.fixedHeight;
+            return Mathf.Lerp(d.heightMin, d.heightMax, Mathf.Lerp(schoolFirstHeight, schoolLastHeight, t));
+        }
+
         /// <summary>Medusas por mision. En el modo A no hay: las dos manos estan en las barras.</summary>
         private int Jellies => config.UsesBubbles ? 0 : config.difficulty.jellyfish;
 
@@ -357,6 +459,9 @@ namespace IntoTheBlue
         /// <summary>False si no hay sitio sin tapar a un pez que ya viene.</summary>
         private bool TrySendJellyfish()
         {
+            // Un banco ocupa todo el ancho: la medusa espera a que pase.
+            if (Time.time < schoolArrival + 1f) return false;
+
             FollowPlayer();
 
             float y = calibration.TargetWorldY(jellyfishHeight, 0f);
@@ -443,9 +548,14 @@ namespace IntoTheBlue
             Vector3 target = PointAt(side, y);
             Vector3 start = target + frameForward * spawnDistance + right * (side * (startSpread - 1f));
 
+            Create(prefab, start, target, config.difficulty.objectScale, height, null);
+            lastObjectArrival = Time.time + TravelTime(prefab);
+        }
+
+        private TargetObject Create(TargetObject prefab, Vector3 start, Vector3 target, float scale, float height, float? seed)
+        {
             TargetObject obj = Instantiate(prefab, start, Quaternion.identity);
-            obj.Initialize(start, target, config.difficulty.objectSpeed, config.difficulty.objectScale, height,
-                config.difficulty.movement);
+            obj.Initialize(start, target, config.difficulty.objectSpeed, scale, height, config.difficulty.movement, seed);
 
             obj.OnTouched += HandleTouched;
             obj.OnMissed += HandleMissed;
@@ -453,9 +563,8 @@ namespace IntoTheBlue
             active.RemoveAll(o => o == null);
             active.Add(obj);
             unresolved++;
-            lastObjectArrival = Time.time + TravelTime(prefab);
-
             OnObjectSpawned?.Invoke(obj);
+            return obj;
         }
 
         /// <summary>Metros hacia la derecha (o la izquierda, si es negativo) por los que llega el siguiente objeto.</summary>

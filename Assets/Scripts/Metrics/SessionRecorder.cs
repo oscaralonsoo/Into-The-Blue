@@ -144,7 +144,13 @@ namespace IntoTheBlue
 
         private void HandleObject(TargetObject obj, bool touched)
         {
-            if (touched) mission.touched++;
+            // Aparte: un banco son muchos pececitos para un solo gesto y cambiaria el resto de cifras.
+            if (obj.InSchool)
+            {
+                if (touched) mission.schoolFishTouched++;
+                else mission.schoolFishMissed++;
+            }
+            else if (touched) mission.touched++;
             else mission.missed++;
 
             Report.objects.Add(new SessionReport.ObjectRecord
@@ -152,6 +158,7 @@ namespace IntoTheBlue
                 mission = mission.mission,
                 time = Round(missionTime),
                 touched = touched,
+                inSchool = obj.InSchool,
                 targetHeight = Round(obj.TargetHeight),
                 reactionSeconds = Round(obj.ReactionTime)
             });
@@ -255,6 +262,8 @@ namespace IntoTheBlue
             Report.restSeconds = Round((float)Report.restSeconds);
             Report.objectsTouched = Report.missions.Sum(m => m.touched);
             Report.objectsMissed = Report.missions.Sum(m => m.missed);
+            Report.schoolFishTouched = Report.missions.Sum(m => m.schoolFishTouched);
+            Report.schoolFishMissed = Report.missions.Sum(m => m.schoolFishMissed);
             Report.sharksDodged = Report.missions.Sum(m => m.sharksDodged);
             Report.sharksHit = Report.missions.Sum(m => m.sharksHit);
             Report.jellyfishAvoided = Report.missions.Sum(m => m.jellyfishAvoided);
@@ -263,7 +272,7 @@ namespace IntoTheBlue
             Report.barReleases = manager.BarReleaseCount;
             Report.maxDepth = Report.missions.Select(m => m.maxDepth).DefaultIfEmpty().Max();
             Report.averageReactionSeconds =
-                Round((float)Report.objects.Where(o => o.touched).Select(o => o.reactionSeconds).DefaultIfEmpty().Average());
+                Round((float)Report.objects.Where(o => o.touched && !o.inSchool).Select(o => o.reactionSeconds).DefaultIfEmpty().Average());
             Report.averageSecondsBetweenRepetitions = Round(AverageRepetitionGap());
 
             if (Report.Save()) UnityEngine.Debug.Log($"[SessionRecorder] Guardado: {Report.FileName}");

@@ -33,8 +33,17 @@ public class HandCalibration : MonoBehaviour
 
     public float FishWorldY() => Mathf.Lerp(RestY, LowY, depthFactor);
 
-    enum Step { Off, Rest, Reach, Crouch, Rise, Done }
+    public enum Step { Off, Rest, Reach, Crouch, Rise, Done }
     Step step = Step.Off;
+
+    public Step CurrentStep => step;
+
+    /// <summary>De 0 a 1: cuanto lleva aguantada la postura que se esta midiendo.</summary>
+    public float Progress { get; private set; }
+
+    /// <summary>Palma mas alta y mas baja de las manos que se miden, en el mundo.</summary>
+    public Vector3 HighestPalm { get; private set; }
+    public Vector3 LowestPalm { get; private set; }
 
     static readonly List<XRHandSubsystem> subsystems = new List<XRHandSubsystem>();
     XRHandSubsystem handSystem;
@@ -57,6 +66,7 @@ public class HandCalibration : MonoBehaviour
         if (!TryRead(out float highest, out float lowest))
         {
             timer = 0f;
+            Progress = 0f;
             return;
         }
 
@@ -102,7 +112,14 @@ public class HandCalibration : MonoBehaviour
                 }
                 break;
         }
+
+        bool posture = step == Step.Rest
+            || step == Step.Reach && extreme >= RestY + minMovement
+            || step == Step.Crouch && extreme <= RestY - minMovement;
+        Progress = posture ? Mathf.Clamp01(timer / holdSeconds) : 0f;
     }
+
+    void OnDisable() => Progress = 0f;
 
     bool Still(float y)
     {
@@ -119,21 +136,21 @@ public class HandCalibration : MonoBehaviour
         {
             case Step.Rest:
                 anchor = float.MinValue;
-                Say("Posa't dret, amb els braços avall, i queda't quiet");
+                Say("Dret i quiet, braços avall");
                 break;
             case Step.Reach:
                 anchor = extreme = RestY;
-                Say("Estira la mà tan amunt com puguis i aguanta");
+                Say(hands == HandChoice.Left ? "Mà esquerra amunt" : hands == HandChoice.Right ? "Mà dreta amunt" : "Mà amunt");
                 break;
             case Step.Crouch:
                 anchor = extreme = RestY;
-                Say("Ara abaixa't tant com puguis amb la mà avall i aguanta");
+                Say("Ajup-te, mà avall\n<size=60%>Només fins on puguis sense dolor</size>");
                 break;
             case Step.Rise:
-                Say("Molt bé. Torna a pujar");
+                Say("Torna a pujar");
                 break;
             case Step.Done:
-                Say("Calibratge completat");
+                Say("Molt bé!");
                 break;
         }
     }
@@ -156,24 +173,28 @@ public class HandCalibration : MonoBehaviour
             if (handSystem == null) return false;
         }
 
-        if (hands != HandChoice.Right && TryPalmY(handSystem.leftHand, out float l))
+        if (hands != HandChoice.Right && TryPalm(handSystem.leftHand, out Vector3 l))
         {
-            highest = Mathf.Max(highest, l);
-            lowest = Mathf.Min(lowest, l);
+            Add(l, ref highest, ref lowest);
             any = true;
         }
-        if (hands != HandChoice.Left && TryPalmY(handSystem.rightHand, out float r))
+        if (hands != HandChoice.Left && TryPalm(handSystem.rightHand, out Vector3 r))
         {
-            highest = Mathf.Max(highest, r);
-            lowest = Mathf.Min(lowest, r);
+            Add(r, ref highest, ref lowest);
             any = true;
         }
         return any;
     }
 
-    bool TryPalmY(XRHand hand, out float y)
+    void Add(Vector3 palm, ref float highest, ref float lowest)
     {
-        y = 0f;
+        if (palm.y > highest) { highest = palm.y; HighestPalm = palm; }
+        if (palm.y < lowest) { lowest = palm.y; LowestPalm = palm; }
+    }
+
+    bool TryPalm(XRHand hand, out Vector3 position)
+    {
+        position = Vector3.zero;
         if (!hand.isTracked) return false;
         if (!hand.GetJoint(XRHandJointID.Palm).TryGetPose(out Pose pose)) return false;
 
@@ -182,7 +203,7 @@ public class HandCalibration : MonoBehaviour
             : (xrOrigin != null ? xrOrigin.transform : null);
         if (space == null) return false;
 
-        y = space.TransformPoint(pose.position).y;
+        position = space.TransformPoint(pose.position);
         return true;
     }
 }

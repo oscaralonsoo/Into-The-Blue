@@ -59,11 +59,17 @@ namespace IntoTheBlue
         /// <summary>Radio de contacto que tendra con un tamano base dado. Sirve para el prefab, antes de instanciarlo.</summary>
         public float RadiusForBaseScale(float baseScale) => touchRadius * baseScale * scale;
 
+        /// <summary>Escala que tendra con un tamano base dado.</summary>
+        public float ScaleForBaseScale(float baseScale) => baseScale * scale;
+
         /// <summary>Radio de contacto actual (ya con el tamano real de esta instancia).</summary>
         public float CurrentTouchRadius => touchRadius * fullScale.x;
 
         /// <summary>Altura objetivo normalizada (0-1) que se le pidio al paciente. Para las metricas.</summary>
         public float TargetHeight { get; private set; }
+
+        /// <summary>Va en un banco: se toca junto a los demas, con un solo gesto. Lo marca el spawner.</summary>
+        public bool InSchool { get; set; }
 
         /// <summary>Punto en el que cruza la zona de contacto.</summary>
         public Vector3 TargetPoint { get; private set; }
@@ -97,9 +103,10 @@ namespace IntoTheBlue
         /// Lo llama el spawner justo despues de instanciar el objeto.
         /// target = punto en el que cruza la zona de contacto (su altura ya en metros).
         /// movement = cuanto se exagera el desvio del trayecto, segun la dificultad.
+        /// sharedSeed = para que varios se muevan a la vez (un banco).
         /// </summary>
         public void Initialize(Vector3 start, Vector3 target, float baseSpeed, float baseScale, float targetHeight,
-            float movement = 1f)
+            float movement = 1f, float? sharedSeed = null)
         {
             Vector3 delta = target - start;
             approachDistance = Mathf.Max(0.1f, delta.magnitude);
@@ -116,7 +123,7 @@ namespace IntoTheBlue
             TargetHeight = targetHeight;
             TargetPoint = target;
             ReactionTime = -1f;
-            seed = UnityEngine.Random.value;
+            seed = sharedSeed ?? UnityEngine.Random.value;
             basePosition = start;
             traveled = 0f;
             elapsed = 0f;
@@ -154,12 +161,18 @@ namespace IntoTheBlue
         {
             if (State != ObjectState.Touchable) return false;
 
+            Touch();
+            return true;
+        }
+
+        /// <summary>Lo da por tocado este donde este. Fuera de las misiones lo usa CalibrationGuide.</summary>
+        public void Touch()
+        {
             State = ObjectState.Touched;
             ReactionTime = timeInZone;
             OnTouched?.Invoke(this);
             OnTouchedFeedback();
             Destroy(gameObject, touchedDestroyDelay);
-            return true;
         }
 
         private void Update()

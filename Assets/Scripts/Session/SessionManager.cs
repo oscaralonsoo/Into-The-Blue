@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace IntoTheBlue
@@ -17,6 +18,9 @@ namespace IntoTheBlue
         /// <summary>Mision de prueba con pocos objetos. No cuenta para los resultados.</summary>
         Practice
     }
+
+    /// <summary>Tarjetas del tutorial, despues de las posturas que ya se practican al calibrar.</summary>
+    public enum TutorialTopic { Touch, School, Shark, Jellyfish, Pause }
 
     public enum PauseReason
     {
@@ -43,8 +47,8 @@ namespace IntoTheBlue
         [SerializeField] private BarService bars;
 
         [Header("Flujo")]
-        [Tooltip("Segundos de la pantalla de instrucciones (de momento solo una espera; la UI se engancha a OnStateChanged).")]
-        [SerializeField, Min(0f)] private float instructionsSeconds = 3f;
+        [Tooltip("Segundos de cada tarjeta del tutorial.")]
+        [SerializeField, Min(0f)] private float instructionsSeconds = 3.5f;
 
         [Tooltip("Objetos de la mision de prueba.")]
         [SerializeField, Min(1)] private int practiceObjects = 3;
@@ -93,6 +97,7 @@ namespace IntoTheBlue
         public int ObjectsInFlight => spawner != null ? spawner.ActiveCount : 0;
 
         public event Action<SessionState> OnStateChanged;
+        public event Action<TutorialTopic> OnTutorial;
         public event Action<int> OnMissionStarted;
         public event Action<int> OnMissionEnded;
         public event Action<bool> OnPauseChanged;
@@ -102,6 +107,9 @@ namespace IntoTheBlue
 
         /// <summary>Un objeto ha terminado: true = tocado, false = no tocado.</summary>
         public event Action<TargetObject, bool> OnObjectResolved;
+
+        /// <summary>Llega un banco de peces.</summary>
+        public event Action OnSchoolArriving;
 
         /// <summary>Viene un tiburon y hay que agacharse.</summary>
         public event Action OnSharkWarning;
@@ -127,6 +135,7 @@ namespace IntoTheBlue
         {
             if (spawner == null) return;
             spawner.OnObjectResolved += HandleObjectResolved;
+            spawner.OnSchoolArriving += HandleSchoolArriving;
             spawner.OnSharkWarning += HandleSharkWarning;
             spawner.OnSharkResolved += HandleSharkResolved;
             spawner.OnJellyfishArriving += HandleJellyfishArriving;
@@ -138,6 +147,7 @@ namespace IntoTheBlue
             if (spawner != null)
             {
                 spawner.OnObjectResolved -= HandleObjectResolved;
+                spawner.OnSchoolArriving -= HandleSchoolArriving;
                 spawner.OnSharkWarning -= HandleSharkWarning;
                 spawner.OnSharkResolved -= HandleSharkResolved;
                 spawner.OnJellyfishArriving -= HandleJellyfishArriving;
@@ -236,11 +246,18 @@ namespace IntoTheBlue
 
                 calibration.Begin(Config);
                 while (!calibration.IsCalibrated) yield return null;
+
+                // Un momento para ver que ha salido bien.
+                yield return CountDown(1.5f, false);
             }
 
             // 2. Instrucciones
             SetState(SessionState.Instructions);
-            yield return CountDown(instructionsSeconds, false);
+            foreach (TutorialTopic topic in TutorialTopics())
+            {
+                OnTutorial?.Invoke(topic);
+                yield return CountDown(instructionsSeconds, false);
+            }
 
             // 3. Mision de prueba
             if (Config.session.practice) yield return RunPractice();
@@ -257,6 +274,19 @@ namespace IntoTheBlue
             }
 
             Finish(true);
+        }
+
+        /// <summary>Solo lo que va a salir en esta sesion.</summary>
+        private IEnumerable<TutorialTopic> TutorialTopics()
+        {
+            yield return TutorialTopic.Touch;
+            if (Config.Mode != GameMode.A && Config.difficulty.schools > 0) yield return TutorialTopic.School;
+            if (Config.difficulty.sharks > 0) yield return TutorialTopic.Shark;
+
+            // En el modo A las manos estan en las barras: ni medusas ni boton de pausa durante la mision.
+            if (Config.Mode == GameMode.A) yield break;
+            if (Config.difficulty.jellyfish > 0) yield return TutorialTopic.Jellyfish;
+            yield return TutorialTopic.Pause;
         }
 
         private IEnumerator WaitForBars()
@@ -360,6 +390,7 @@ namespace IntoTheBlue
             OnPauseChanged?.Invoke(paused);
         }
 
+        private void HandleSchoolArriving() => OnSchoolArriving?.Invoke();
         private void HandleSharkWarning() => OnSharkWarning?.Invoke();
         private void HandleSharkResolved(bool dodged) => OnSharkResolved?.Invoke(dodged);
         private void HandleJellyfishArriving() => OnJellyfishArriving?.Invoke();

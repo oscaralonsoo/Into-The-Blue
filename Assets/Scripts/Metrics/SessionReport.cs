@@ -36,6 +36,9 @@ namespace IntoTheBlue
         // ---- Resultados ----
         public int objectsTouched;
         public int objectsMissed;
+        /// <summary>Pececitos de los bancos. No estan en los dos anteriores.</summary>
+        public int schoolFishTouched;
+        public int schoolFishMissed;
         public int sharksDodged;
         public int sharksHit;
         public int jellyfishAvoided;
@@ -75,6 +78,8 @@ namespace IntoTheBlue
             public double playSeconds;
             public int touched;
             public int missed;
+            public int schoolFishTouched;
+            public int schoolFishMissed;
             public int sharksDodged;
             public int sharksHit;
             public int jellyfishAvoided;
@@ -91,6 +96,8 @@ namespace IntoTheBlue
             /// <summary>Segundos de juego desde el inicio de la mision.</summary>
             public double time;
             public bool touched;
+            /// <summary>Iba en un banco de peces.</summary>
+            public bool inSchool;
             /// <summary>Head, LeftHand o RightHand. Vacio si no se ha tocado.</summary>
             public string touchedBy = "";
             /// <summary>Altura pedida: 0 = minimo calibrado, 1 = punto mas alto.</summary>

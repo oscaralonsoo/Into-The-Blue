@@ -32,6 +32,9 @@ namespace IntoTheBlue
             target.OnTouched += Release;
         }
 
+        // La anchura de la estela no sigue sola al tamano: los pececitos de un banco la llevan mas fina.
+        private void Start() => trail.widthMultiplier *= Mathf.Min(1f, target.transform.lossyScale.x);
+
         private void OnDestroy()
         {
             if (target != null) target.OnTouched -= Release;

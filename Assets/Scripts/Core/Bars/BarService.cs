@@ -76,6 +76,9 @@ namespace IntoTheBlue
             }
         }
 
+        /// <summary>De 0 a 1: cuanto llevan quietas las manos en las barras.</summary>
+        public float Progress => measuring ? Mathf.Clamp01(timer / holdSeconds) : 0f;
+
         private void Awake()
         {
             palms = new PalmReader(xrOrigin);
@@ -88,10 +91,15 @@ namespace IntoTheBlue
             measuring = true;
             ResetMeasure();
 
-            if (instructions != null)
-                instructions.text = bars.Count > 1
-                    ? "Agafa't a les dues barres i queda't quiet"
-                    : $"Agafa't a la barra amb la mà {(bars[0].side == BodySide.Left ? "esquerra" : "dreta")} i queda't quiet";
+            if (instructions != null) instructions.text = Caption(config);
+        }
+
+        /// <summary>Texto que pide agarrarse a las barras de ese modo.</summary>
+        public static string Caption(GameConfig config)
+        {
+            bool left = config.UsesBarOn(BodySide.Left);
+            if (left && config.UsesBarOn(BodySide.Right)) return "Mans a les barres";
+            return left ? "Mà esquerra a la barra" : "Mà dreta a la barra";
         }
 
         /// <summary>Para probar en el editor sin gafas: barras en un sitio razonable y sin vigilancia.</summary>

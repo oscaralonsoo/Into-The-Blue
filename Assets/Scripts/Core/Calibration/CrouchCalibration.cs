@@ -30,6 +30,12 @@ public class CrouchCalibration : MonoBehaviour
     public float Range => StandingHeight - LowestHeight;
     public float TargetHeadHeight => StandingHeight - Range * depthFactor;
 
+    /// <summary>Ya se ha medido el punto bajo: solo falta volver a subir.</summary>
+    public bool HasLowest => hasLowest;
+
+    /// <summary>De 0 a 1: cuanto lleva aguantada la postura que se esta midiendo.</summary>
+    public float Progress { get; private set; }
+
     float anchor, timer, sum;
     int samples;
     bool hasLowest;
@@ -47,12 +53,23 @@ public class CrouchCalibration : MonoBehaviour
         CurrentState = State.Standing;
         hasLowest = false;
         ResetWindow(HeadHeight);
-        Show("Posa't dret i queda't quiet.");
+        Show("Dret i quiet");
     }
+
+    void OnDisable() => Progress = 0f;
 
     void Update()
     {
         float y = HeadHeight;
+        Measure(y);
+
+        bool posture = CurrentState == State.Standing && y >= minStandingHeight
+            || CurrentState == State.Crouching && !hasLowest && StandingHeight - y >= minDrop;
+        Progress = posture ? Mathf.Clamp01(timer / holdSeconds) : 0f;
+    }
+
+    void Measure(float y)
+    {
 
         if (CurrentState == State.Standing)
         {
@@ -61,14 +78,14 @@ public class CrouchCalibration : MonoBehaviour
 
             StandingHeight = average;
             CurrentState = State.Crouching;
-            Show("Ajup-te fins on puguis sense dolor i aguanta un moment.");
+            Show("Ajup-te\n<size=60%>Només fins on puguis sense dolor</size>");
         }
         else if (CurrentState == State.Crouching)
         {
             if (hasLowest && y > StandingHeight - returnTolerance)
             {
                 CurrentState = State.Done;
-                Show("Molt bé. Calibratge completat.");
+                Show("Molt bé!");
                 Debug.Log($"Calibración: de pie {StandingHeight:F2} m, abajo {LowestHeight:F2} m, rango {Range:F2} m");
                 onCalibrated?.Invoke();
                 return;
@@ -79,7 +96,7 @@ public class CrouchCalibration : MonoBehaviour
 
             if (!hasLowest || average < LowestHeight) LowestHeight = average;
             hasLowest = true;
-            Show("Ja pots tornar a posar-te dret.");
+            Show("Torna a pujar");
         }
     }
 

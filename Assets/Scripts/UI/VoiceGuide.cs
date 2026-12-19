@@ -21,7 +21,7 @@ namespace IntoTheBlue
             if (text.text == lastText) return;
             lastText = text.text;
 
-            AudioClip clip = manager.Config != null && manager.Config.session.voice ? lines.Find(lastText) : null;
+            AudioClip clip = manager.Config != null && manager.Config.session.voice ? lines.Find(lastText)?.clip : null;
 
             // Un texto vacio solo significa que se quita el cartel: la frase en curso termina.
             if (clip == null && lastText == "") return;

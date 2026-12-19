@@ -98,6 +98,9 @@ namespace IntoTheBlue
                 () => config.difficulty.Pattern != HeightPattern.Fixed);
             Add(c, "Alçada fixa", () => Percent(config.difficulty.fixedHeight), ChangeFixedHeight,
                 () => config.difficulty.Pattern == HeightPattern.Fixed);
+            Add(c, "Bancs de peixos", () => config.difficulty.schools == 0 ? "Cap" : $"{config.difficulty.schools} per missió",
+                d => config.difficulty.schools = Mathf.Clamp(config.difficulty.schools + d, 0, 3),
+                () => !config.UsesBubbles);
             Add(c, "Taurons per esquivar", () => config.difficulty.sharks == 0 ? "Cap" : $"{config.difficulty.sharks} per missió",
                 d => config.difficulty.sharks = Mathf.Clamp(config.difficulty.sharks + d, 0, 3));
             Add(c, "Ajupir-se pel tauró", () => Percent(config.difficulty.sharkDepth),

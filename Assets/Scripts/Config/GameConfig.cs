@@ -14,7 +14,7 @@ namespace IntoTheBlue
     [Serializable]
     public class GameConfig
     {
-        public const int CurrentVersion = 7;
+        public const int CurrentVersion = 8;
 
         public int version = CurrentVersion;
         public string patientId = "P-001";
@@ -69,6 +69,9 @@ namespace IntoTheBlue
             /// <summary>Medusas que hay que evitar en cada mision, como mucho (modos B y C). 0 = ninguna.</summary>
             public int jellyfish = 1;
 
+            /// <summary>Bancos de peces en cada mision, como mucho (modos B y C). 0 = ninguno.</summary>
+            public int schools = 1;
+
             public HeightPattern Pattern => ParseEnum(heightPattern, HeightPattern.Cycle);
 
             /// <summary>Nivel que coincide con los valores actuales, o null si se han ajustado uno a uno.</summary>
@@ -100,7 +103,11 @@ namespace IntoTheBlue
                 sharks = preset.sharks;
                 sharkDepth = preset.sharkDepth;
                 jellyfish = preset.jellyfish;
+                schools = preset.schools;
             }
+
+            /// <summary>Antes de la version 8 no habia bancos de peces.</summary>
+            public void UpdateSchools() => schools = ClosestLevel().schools;
 
             /// <summary>Antes de la version 5 los peces venian casi centrados y con poco movimiento.</summary>
             public void UpdateMovement()
@@ -148,7 +155,7 @@ namespace IntoTheBlue
                             objectSpeed = 1.1f, spawnIntervalMin = 2f, spawnIntervalMax = 4f,
                             objectScale = 1.1f, heightMin = 0f,
                             laneOffset = 0.55f, movement = 2.2f,
-                            sharks = 3, sharkDepth = 0.7f, jellyfish = 2
+                            sharks = 3, sharkDepth = 0.7f, jellyfish = 2, schools = 2
                         };
                     default:
                         return new DifficultySettings();
@@ -161,7 +168,7 @@ namespace IntoTheBlue
                 Same(heightMin, other.heightMin) && Same(heightMax, other.heightMax) &&
                 Same(laneOffset, other.laneOffset) && Same(movement, other.movement) &&
                 sharks == other.sharks && Same(sharkDepth, other.sharkDepth) &&
-                jellyfish == other.jellyfish && Pattern == other.Pattern;
+                jellyfish == other.jellyfish && schools == other.schools && Pattern == other.Pattern;
 
             private static bool Same(float a, float b) => Mathf.Abs(a - b) < 0.01f;
         }
@@ -280,6 +287,7 @@ namespace IntoTheBlue
             difficulty.movement = Mathf.Clamp(difficulty.movement, 0f, 3f);
             difficulty.sharks = Mathf.Clamp(difficulty.sharks, 0, 3);
             difficulty.jellyfish = Mathf.Clamp(difficulty.jellyfish, 0, 3);
+            difficulty.schools = Mathf.Clamp(difficulty.schools, 0, 3);
             difficulty.sharkDepth = Mathf.Clamp(difficulty.sharkDepth, 0.3f, 0.9f);
 
             feedback.visualIntensity = Mathf.Clamp01(feedback.visualIntensity);
@@ -311,6 +319,7 @@ namespace IntoTheBlue
                 if (config.version < 4) config.enabledFishTypes = new GameConfig().enabledFishTypes;
                 if (config.version < 5) config.difficulty?.UpdateMovement();
                 if (config.version < 7) config.difficulty?.UpdateObstacles();
+                if (config.version < 8) config.difficulty?.UpdateSchools();
                 config.Validate();
                 return config;
             }

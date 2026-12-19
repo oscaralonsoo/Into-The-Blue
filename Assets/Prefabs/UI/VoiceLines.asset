@@ -13,53 +13,211 @@ MonoBehaviour:
   m_Name: VoiceLines
   m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.VoiceLines
   lines:
-  - text: Posa't dret i queda't quiet.
+  - text: Dret i quiet
+    pictures:
+    - {fileID: 21300000, guid: 75526b71eeb787440a9a4c7b3ca741b1, type: 3}
+    duringPlay: 0
+    spoken: Posa't dret i queda't quiet.
     clip: {fileID: 0}
-  - text: Ajup-te fins on puguis sense dolor i aguanta un moment.
+  - text: "Dret i quiet, bra\xE7os avall"
+    pictures:
+    - {fileID: 21300000, guid: 75526b71eeb787440a9a4c7b3ca741b1, type: 3}
+    duringPlay: 0
+    spoken: "Posa't dret, amb els bra\xE7os avall, i queda't quiet."
     clip: {fileID: 0}
-  - text: Ja pots tornar a posar-te dret.
+  - text: "M\xE0 amunt"
+    pictures:
+    - {fileID: 21300000, guid: b3c60a6547257304793555be08c5cc19, type: 3}
+    - {fileID: 21300000, guid: 35a756fd8ed298243bae8fb1567807ef, type: 3}
+    duringPlay: 0
+    spoken: "Estira la m\xE0 amunt, tan com puguis sense dolor, i aguanta. El peix
+      vindr\xE0 a tu."
     clip: {fileID: 0}
-  - text: "Posa't dret, amb els bra\xE7os avall, i queda't quiet"
+  - text: "M\xE0 dreta amunt"
+    pictures:
+    - {fileID: 21300000, guid: b3c60a6547257304793555be08c5cc19, type: 3}
+    - {fileID: 21300000, guid: 35a756fd8ed298243bae8fb1567807ef, type: 3}
+    duringPlay: 0
+    spoken: "Estira la m\xE0 dreta amunt, tan com puguis sense dolor, i aguanta.
+      El peix vindr\xE0 a tu."
     clip: {fileID: 0}
-  - text: "Estira la m\xE0 tan amunt com puguis i aguanta"
+  - text: "M\xE0 esquerra amunt"
+    pictures:
+    - {fileID: 21300000, guid: 008756572d4771c409e24180779e66b6, type: 3}
+    - {fileID: 21300000, guid: 7c1191bfe36204543b130efe7c594070, type: 3}
+    duringPlay: 0
+    spoken: "Estira la m\xE0 esquerra amunt, tan com puguis sense dolor, i aguanta.
+      El peix vindr\xE0 a tu."
     clip: {fileID: 0}
-  - text: "Ara abaixa't tant com puguis amb la m\xE0 avall i aguanta"
+  - text: "Ajup-te, m\xE0 avall\n<size=60%>Nom\xE9s fins on puguis sense dolor</size>"
+    pictures:
+    - {fileID: 21300000, guid: 6462defdd74be7c46b12f6d40383412f, type: 3}
+    - {fileID: 21300000, guid: 7b34e923c01e33c4fa7d34e037206b7f, type: 3}
+    duringPlay: 0
+    spoken: "Ara ajup-te amb la m\xE0 avall, nom\xE9s fins on puguis sense dolor,
+      i aguanta. El peix vindr\xE0 a tu."
     clip: {fileID: 0}
-  - text: "Molt b\xE9. Torna a pujar"
+  - text: "Ajup-te\n<size=60%>Nom\xE9s fins on puguis sense dolor</size>"
+    pictures:
+    - {fileID: 21300000, guid: 6a505877404f7ab49a9703c37a6484fe, type: 3}
+    - {fileID: 21300000, guid: 2f8f1971fa3cc1f4fbc65707a5165f6b, type: 3}
+    duringPlay: 0
+    spoken: "Ajup-te nom\xE9s fins on puguis sense dolor, i aguanta un moment. La
+      bombolla vindr\xE0 a tu."
     clip: {fileID: 0}
-  - text: Agafa't a les dues barres i queda't quiet
+  - text: Torna a pujar
+    pictures:
+    - {fileID: 21300000, guid: f7ffcedf23b0239459b8e6e1d2d32ed7, type: 3}
+    - {fileID: 21300000, guid: 11903a7b146fab24994bd62f2744de48, type: 3}
+    duringPlay: 0
+    spoken: "Molt b\xE9. Ja pots tornar a posar-te dret."
     clip: {fileID: 0}
-  - text: "Agafa't a la barra amb la m\xE0 esquerra i queda't quiet"
+  - text: "Molt b\xE9!"
+    pictures:
+    - {fileID: 21300000, guid: 0ccfe2d3dd321204da826f417bdcc65f, type: 3}
+    duringPlay: 0
+    spoken: "Molt b\xE9!"
     clip: {fileID: 0}
-  - text: "Agafa't a la barra amb la m\xE0 dreta i queda't quiet"
+  - text: Mans a les barres
+    pictures:
+    - {fileID: 21300000, guid: 2835ceae47cab534f9672fd4a2d1858a, type: 3}
+    duringPlay: 0
+    spoken: Agafa't a les dues barres.
     clip: {fileID: 0}
-  - text: "Toca les bombolles amb el cap.\nAjup-te a poc a poc, nom\xE9s fins on
+  - text: "M\xE0 esquerra a la barra"
+    pictures:
+    - {fileID: 21300000, guid: 3f5058f166e038b4d914a2f54704047c, type: 3}
+    duringPlay: 0
+    spoken: "Agafa't a la barra amb la m\xE0 esquerra."
+    clip: {fileID: 0}
+  - text: "M\xE0 dreta a la barra"
+    pictures:
+    - {fileID: 21300000, guid: dc9ec2ac31c4b0945ba1c7f541ee7ad2, type: 3}
+    duringPlay: 0
+    spoken: "Agafa't a la barra amb la m\xE0 dreta."
+    clip: {fileID: 0}
+  - text: "Toca els peixos amb la m\xE0"
+    pictures:
+    - {fileID: 21300000, guid: 6d6c2b1bcd57d1a48adbe37aaaf520ff, type: 3}
+    - {fileID: 21300000, guid: f5bc64a7a1b840148a07cbbf9e19c246, type: 3}
+    duringPlay: 0
+    spoken: "Toca els peixos amb la m\xE0. Ajup-te a poc a poc, nom\xE9s fins on
       puguis sense dolor."
     clip: {fileID: 0}
-  - text: "Toca els peixos amb la m\xE0 lliure.\nAjup-te a poc a poc, nom\xE9s fins
-      on puguis sense dolor."
+  - text: Toca les bombolles amb el cap
+    pictures:
+    - {fileID: 21300000, guid: 8efeb0ba4fa72bb46a5f663d5308c3ec, type: 3}
+    - {fileID: 21300000, guid: 291367805d3abc942916eab94b202fc1, type: 3}
+    duringPlay: 0
+    spoken: "Toca les bombolles amb el cap. Ajup-te a poc a poc, nom\xE9s fins on
+      puguis sense dolor."
     clip: {fileID: 0}
-  - text: "Toca els peixos amb les mans.\nAjup-te a poc a poc, nom\xE9s fins on puguis
-      sense dolor."
+  - text: "Taur\xF3: ajup-te"
+    pictures:
+    - {fileID: 21300000, guid: 0567e3812ecc8cb41b07562008a4c1bd, type: 3}
+    - {fileID: 21300000, guid: 3dd991e5c4df31445b78b50f1d8bc2eb, type: 3}
+    duringPlay: 0
+    spoken: "Quan vingui un taur\xF3, ajup-te i deixa'l passar per sobre."
     clip: {fileID: 0}
-  - text: "Agafa't a les dues barres per comen\xE7ar"
+  - text: 'Medusa: no la toquis'
+    pictures:
+    - {fileID: 21300000, guid: 3b3f890bc9115284da6b47290f7565fa, type: 3}
+    - {fileID: 21300000, guid: 17ea4fb457d912d418ba8d58d3089425, type: 3}
+    duringPlay: 0
+    spoken: Si ve una medusa, no la toquis amb les mans.
     clip: {fileID: 0}
-  - text: "Agafa't a la barra per comen\xE7ar"
+  - text: "Vols parar? Mant\xE9n la m\xE0 aqu\xED"
+    pictures:
+    - {fileID: 21300000, guid: 10cc3ca982522e745ab4bb3005847dcd, type: 3}
+    - {fileID: 21300000, guid: b26a3d69bc77a16449948568f63d95af, type: 3}
+    duringPlay: 0
+    spoken: "Si vols parar, mant\xE9n la m\xE0 sobre el bot\xF3 de pausa."
     clip: {fileID: 0}
-  - text: Primer farem una prova amb pocs objectes.
+  - text: Prova
+    pictures:
+    - {fileID: 21300000, guid: 6d6c2b1bcd57d1a48adbe37aaaf520ff, type: 3}
+    - {fileID: 21300000, guid: f5bc64a7a1b840148a07cbbf9e19c246, type: 3}
+    duringPlay: 0
+    spoken: Primer farem una prova amb pocs objectes.
     clip: {fileID: 0}
-  - text: Descansa una estona i respira amb calma.
+  - text: Descansa
+    pictures:
+    - {fileID: 21300000, guid: f8528beecb7858747826a991179d100b, type: 3}
+    - {fileID: 21300000, guid: 5d6d8f03813c6bd41864e5f45c536c61, type: 3}
+    duringPlay: 0
+    spoken: Descansa una estona i respira amb calma.
     clip: {fileID: 0}
-  - text: "Sessi\xF3 en pausa"
+  - text: Pausa
+    pictures:
+    - {fileID: 21300000, guid: e6a6c227a61c2cd44916d052664f3195, type: 3}
+    duringPlay: 0
+    spoken: "Sessi\xF3 en pausa."
     clip: {fileID: 0}
-  - text: "Sessi\xF3 en pausa.\nTorna a agafar-te a la barra quan estiguis a punt."
+  - text: "Pausa\nMant\xE9n la m\xE0 per continuar"
+    pictures:
+    - {fileID: 21300000, guid: 1175b5f5b1ed1c84ead0e85072c2f4c3, type: 3}
+    - {fileID: 21300000, guid: 7183d16408da9594aa9f11003213b298, type: 3}
+    duringPlay: 0
+    spoken: "Sessi\xF3 en pausa. Quan estiguis a punt, mant\xE9n la m\xE0 sobre el
+      bot\xF3 de continuar."
     clip: {fileID: 0}
-  - text: "Sessi\xF3 en pausa.\nPosa la m\xE0 a \xABContinua\xBB quan estiguis a
-      punt."
+  - text: 'Pausa
+
+      Mans a les barres'
+    pictures:
+    - {fileID: 21300000, guid: 2835ceae47cab534f9672fd4a2d1858a, type: 3}
+    duringPlay: 0
+    spoken: "Sessi\xF3 en pausa. Torna a agafar-te a les barres quan estiguis a punt."
     clip: {fileID: 0}
-  - text: "Sessi\xF3 acabada. Molt bona feina!\nJa et pots treure el visor."
+  - text: "Pausa\nM\xE0 esquerra a la barra"
+    pictures:
+    - {fileID: 21300000, guid: 3f5058f166e038b4d914a2f54704047c, type: 3}
+    duringPlay: 0
+    spoken: "Sessi\xF3 en pausa. Torna a agafar-te a la barra quan estiguis a punt."
     clip: {fileID: 0}
-  - text: "Ve un taur\xF3!\nAjup-te i deixa'l passar per sobre."
+  - text: "Pausa\nM\xE0 dreta a la barra"
+    pictures:
+    - {fileID: 21300000, guid: dc9ec2ac31c4b0945ba1c7f541ee7ad2, type: 3}
+    duringPlay: 0
+    spoken: "Sessi\xF3 en pausa. Torna a agafar-te a la barra quan estiguis a punt."
     clip: {fileID: 0}
-  - text: "Una medusa!\nNo la toquis amb les mans."
+  - text: 'Molt bona feina!
+
+      Ja et pots treure el visor'
+    pictures:
+    - {fileID: 21300000, guid: e3cccfee56e8c354fb515eddd594b46b, type: 3}
+    - {fileID: 21300000, guid: 4dbbbb227017224468a9cfd13161acaf, type: 3}
+    duringPlay: 0
+    spoken: "Sessi\xF3 acabada. Molt bona feina! Ja et pots treure el visor."
+    clip: {fileID: 0}
+  - text: Ajup-te!
+    pictures:
+    - {fileID: 21300000, guid: 0567e3812ecc8cb41b07562008a4c1bd, type: 3}
+    - {fileID: 21300000, guid: 3dd991e5c4df31445b78b50f1d8bc2eb, type: 3}
+    duringPlay: 1
+    spoken: "Ve un taur\xF3! Ajup-te i deixa'l passar per sobre."
+    clip: {fileID: 0}
+  - text: No la toquis!
+    pictures:
+    - {fileID: 21300000, guid: 3b3f890bc9115284da6b47290f7565fa, type: 3}
+    - {fileID: 21300000, guid: 17ea4fb457d912d418ba8d58d3089425, type: 3}
+    duringPlay: 1
+    spoken: Una medusa! No la toquis amb les mans.
+    clip: {fileID: 0}
+  - text: "Banc de peixos: segueix-los amb la m\xE0"
+    pictures:
+    - {fileID: 21300000, guid: caa9242141401a348beb1368bc3de18b, type: 3}
+    - {fileID: 21300000, guid: 09486b92d4b071546b6ebd2ebe92938c, type: 3}
+    - {fileID: 21300000, guid: c400516ed2bdef3488344ee5aa1425c6, type: 3}
+    duringPlay: 0
+    spoken: "Quan vingui un banc de peixos, segueix-los amb la m\xE0 d'un costat
+      a l'altre, a poc a poc, nom\xE9s fins on puguis sense dolor."
+    clip: {fileID: 0}
+  - text: Segueix-los!
+    pictures:
+    - {fileID: 21300000, guid: caa9242141401a348beb1368bc3de18b, type: 3}
+    - {fileID: 21300000, guid: 09486b92d4b071546b6ebd2ebe92938c, type: 3}
+    - {fileID: 21300000, guid: c400516ed2bdef3488344ee5aa1425c6, type: 3}
+    duringPlay: 1
+    spoken: "Un banc de peixos! Segueix-los amb la m\xE0."
     clip: {fileID: 0}

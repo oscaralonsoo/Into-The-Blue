@@ -10,13 +10,11 @@ namespace IntoTheBlue
         [SerializeField, Min(0f)] private float missionMessageSeconds = 2f;
         [SerializeField, Min(0f)] private float practiceMessageSeconds = 4f;
         [SerializeField, Min(0f)] private float jellyfishMessageSeconds = 5f;
+        [SerializeField, Min(0f)] private float schoolMessageSeconds = 5f;
 
-        [Tooltip("El aviso del tiburon sale mas abajo, para que no lo tape. En unidades del canvas.")]
-        [SerializeField, Min(0f)] private float sharkTextDrop = 175f;
-
-        private const string SharkWarning = "Ve un tauró!\nAjup-te i deixa'l passar per sobre.";
-
-        private const string JellyfishMessage = "Una medusa!\nNo la toquis amb les mans.";
+        private const string SharkWarning = "Ajup-te!";
+        private const string SchoolMessage = "Segueix-los!";
+        private const string JellyfishMessage = "No la toquis!";
 
         private string textBeforePause = "";
 
@@ -24,7 +22,9 @@ namespace IntoTheBlue
         {
             if (manager == null) return;
             manager.OnStateChanged += ShowState;
+            manager.OnTutorial += ShowTutorial;
             manager.OnPauseChanged += HandlePause;
+            manager.OnSchoolArriving += ShowSchoolMessage;
             manager.OnSharkWarning += ShowSharkWarning;
             manager.OnSharkResolved += HideSharkWarning;
             manager.OnJellyfishArriving += ShowJellyfishMessage;
@@ -34,7 +34,9 @@ namespace IntoTheBlue
         {
             if (manager == null) return;
             manager.OnStateChanged -= ShowState;
+            manager.OnTutorial -= ShowTutorial;
             manager.OnPauseChanged -= HandlePause;
+            manager.OnSchoolArriving -= ShowSchoolMessage;
             manager.OnSharkWarning -= ShowSharkWarning;
             manager.OnSharkResolved -= HideSharkWarning;
             manager.OnJellyfishArriving -= ShowJellyfishMessage;
@@ -46,18 +48,12 @@ namespace IntoTheBlue
 
             switch (state)
             {
-                case SessionState.Instructions:
-                    Set(InstructionsFor(manager.Config.Mode));
-                    break;
-
                 case SessionState.WaitingForBars:
-                    Set(manager.Config.Mode == GameMode.A
-                        ? "Agafa't a les dues barres per començar"
-                        : "Agafa't a la barra per començar");
+                    Set(BarService.Caption(manager.Config));
                     break;
 
                 case SessionState.Practice:
-                    Set("Primer farem una prova amb pocs objectes.");
+                    Set("Prova");
                     Invoke(nameof(Clear), practiceMessageSeconds);
                     break;
 
@@ -67,12 +63,12 @@ namespace IntoTheBlue
                     break;
 
                 case SessionState.Rest:
-                    Set("Descansa una estona i respira amb calma.");
+                    Set("Descansa");
                     break;
 
                 case SessionState.Finished:
                     // Sin recuento: los resultados son para el terapeuta (SummaryPanel).
-                    Set("Sessió acabada. Molt bona feina!\nJa et pots treure el visor.");
+                    Set("Molt bona feina!\nJa et pots treure el visor");
                     break;
             }
         }
@@ -85,23 +81,27 @@ namespace IntoTheBlue
 
         private void HideSharkWarning(bool dodged) => Clear();
 
-        private void ShowJellyfishMessage()
+        private void ShowJellyfishMessage() => ShowFor(JellyfishMessage, jellyfishMessageSeconds);
+        private void ShowSchoolMessage() => ShowFor(SchoolMessage, schoolMessageSeconds);
+
+        private void ShowFor(string message, float seconds)
         {
             CancelInvoke(nameof(Clear));
-            Set(JellyfishMessage);
-            Invoke(nameof(Clear), jellyfishMessageSeconds);
+            Set(message);
+            Invoke(nameof(Clear), seconds);
         }
 
-        private static string InstructionsFor(GameMode mode)
+        private void ShowTutorial(TutorialTopic topic) => Set(TutorialText(topic));
+
+        private string TutorialText(TutorialTopic topic)
         {
-            switch (mode)
+            switch (topic)
             {
-                case GameMode.A:
-                    return "Toca les bombolles amb el cap.\nAjup-te a poc a poc, només fins on puguis sense dolor.";
-                case GameMode.B:
-                    return "Toca els peixos amb la mà lliure.\nAjup-te a poc a poc, només fins on puguis sense dolor.";
-                default:
-                    return "Toca els peixos amb les mans.\nAjup-te a poc a poc, només fins on puguis sense dolor.";
+                case TutorialTopic.School: return "Banc de peixos: segueix-los amb la mà";
+                case TutorialTopic.Shark: return "Tauró: ajup-te";
+                case TutorialTopic.Jellyfish: return "Medusa: no la toquis";
+                case TutorialTopic.Pause: return "Vols parar? Mantén la mà aquí";
+                default: return manager.Config.UsesBubbles ? "Toca les bombolles amb el cap" : "Toca els peixos amb la mà";
             }
         }
 
@@ -115,23 +115,24 @@ namespace IntoTheBlue
             }
             else
             {
-                // La calibracion escribe sus propias instrucciones: hay que devolverlas.
-                bool keep = manager.State == SessionState.Calibrating || textBeforePause == SharkWarning;
+                // La calibracion y el tutorial van por pasos: hay que devolver el suyo.
+                bool keep = manager.State == SessionState.Calibrating || manager.State == SessionState.Instructions
+                    || textBeforePause == SharkWarning;
                 if (keep) Set(textBeforePause);
                 else ShowState(manager.State);
             }
         }
 
-        private static string PauseMessage(PauseReason reason)
+        private string PauseMessage(PauseReason reason)
         {
             switch (reason)
             {
                 case PauseReason.BarReleased:
-                    return "Sessió en pausa.\nTorna a agafar-te a la barra quan estiguis a punt.";
+                    return "Pausa\n" + BarService.Caption(manager.Config);
                 case PauseReason.Patient:
-                    return "Sessió en pausa.\nPosa la mà a «Continua» quan estiguis a punt.";
+                    return "Pausa\nMantén la mà per continuar";
                 default:
-                    return "Sessió en pausa";
+                    return "Pausa";
             }
         }
 
@@ -139,9 +140,7 @@ namespace IntoTheBlue
 
         private void Set(string value)
         {
-            if (text == null) return;
-            text.text = value;
-            text.rectTransform.anchoredPosition = value == SharkWarning ? Vector2.down * sharkTextDrop : Vector2.zero;
+            if (text != null) text.text = value;
         }
     }
 }
