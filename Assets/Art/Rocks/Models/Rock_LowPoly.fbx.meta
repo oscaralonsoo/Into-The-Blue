@@ -1,0 +1,27 @@
+fileFormatVersion: 2
+guid: 35cd181dded8d033a5bd9ffce2966362
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: tripo_mat_f948433e
+    second: {fileID: 2100000, guid: bee3f377277bc1745afc187bfbccb412, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    importNormals: 0
+    importTangents: 3
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+  importAnimation: 0
+  animationType: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
