@@ -1,0 +1,27 @@
+fileFormatVersion: 2
+guid: 96ee458353a34fb688fed416d8dacf58
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PM3D_Sphere3D2
+    second: {fileID: 2100000, guid: f5c27074fcae4b5ba5bfdd69d19e67b9, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  meshes:
+    importNormals: 0
+    importTangents: 3
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+  importAnimation: 0
+  animationType: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
