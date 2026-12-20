@@ -16,15 +16,15 @@ MonoBehaviour:
   useSceneLook: 0
   look:
     water: {r: 0.10980392, g: 0.56078434, b: 0.65882355, a: 1}
-    fogDensity: 0.05
+    fogDensity: 0.046
     surfaceDeep: {r: 0.49803922, g: 0.84705883, b: 0.8784314, a: 1}
     surfaceLight: {r: 0.9098039, g: 1, b: 1, a: 1}
     ambient: {r: 0.36078432, g: 0.5568628, b: 0.59607846, a: 1}
     sun: {r: 1, g: 0.95686275, b: 0.8627451, a: 1}
-    sunIntensity: 0.72
+    sunIntensity: 0.85
     rays: {r: 0.84705883, g: 0.972549, b: 1, a: 1}
-    raysIntensity: 0.35
+    raysIntensity: 0.42
     sand: {r: 0.84705883, g: 0.76862746, b: 0.6117647, a: 1}
     caustics: {r: 0.9098039, g: 1, b: 1, a: 1}
-    causticsStrength: 0.3
+    causticsStrength: 0.36
   decoration: {fileID: 5569981913265100833, guid: 3be8aa5028a8a7340a95022ce7c82879, type: 3}

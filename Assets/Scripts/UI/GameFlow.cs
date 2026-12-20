@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace IntoTheBlue
 {
     /// <summary>
-    /// Pantallas del juego: menu del terapeuta -> pasar el visor al paciente -> sesion -> resumen -> menu.
+    /// Pantallas del juego: menu principal -> menu del terapeuta -> pasar el visor al paciente -> sesion -> resumen -> menu principal.
     /// Decide que panel se ve y lo coloca delante de quien lleva el visor.
     /// </summary>
     public class GameFlow : MonoBehaviour
@@ -14,6 +14,8 @@ namespace IntoTheBlue
         [SerializeField] private UiPointers pointers;
 
         [Header("Paneles")]
+        [SerializeField] private Transform mainPanel;
+        [SerializeField] private Transform howToPanel;
         [SerializeField] private Transform menuPanel;
         [SerializeField] private Transform handoverPanel;
         [SerializeField] private Transform sessionPanel;
@@ -29,6 +31,8 @@ namespace IntoTheBlue
         [Tooltip("Aparece al terminar, en el panel que ve el paciente.")]
         [SerializeField] private Button summaryButton;
         [SerializeField] private Button newSessionButton;
+        [Tooltip("Vuelven al menu principal.")]
+        [SerializeField] private Button[] homeButtons;
 
         private GameConfig config;
         private Transform current;
@@ -36,17 +40,26 @@ namespace IntoTheBlue
         /// <summary>La sesion esta preparada y espera a que el paciente lleve el visor puesto.</summary>
         public bool IsWaitingForPatient => current == handoverPanel;
 
+        /// <summary>Desde que el paciente empieza hasta que se abre el resumen.</summary>
+        public bool IsInSession => current == sessionPanel;
+
         private void Awake()
         {
             readyButton.onClick.AddListener(BeginSession);
             backButton.onClick.AddListener(ShowMenu);
             skipRestButton.onClick.AddListener(() => manager.SkipRest());
-            summaryButton.onClick.AddListener(() => Show(summaryPanel));
-            newSessionButton.onClick.AddListener(ShowMenu);
+            summaryButton.onClick.AddListener(ShowSummary);
+            newSessionButton.onClick.AddListener(ShowMain);
+            foreach (Button button in homeButtons) button.onClick.AddListener(ShowMain);
         }
 
-        private void Start() => ShowMenu();
+        private void Start() => ShowMain();
 
+        public void ShowMain() => Show(mainPanel);
+        public void ShowHowTo() => Show(howToPanel);
+        public void ShowSummary() => Show(summaryPanel);
+
+        /// <summary>Menu del terapeuta: preparar la sesion.</summary>
         public void ShowMenu() => Show(menuPanel);
 
         /// <summary>El terapeuta ha terminado de configurar: falta darle el visor al paciente.</summary>
@@ -97,6 +110,8 @@ namespace IntoTheBlue
         private void Show(Transform panel)
         {
             current = panel;
+            mainPanel.gameObject.SetActive(panel == mainPanel);
+            howToPanel.gameObject.SetActive(panel == howToPanel);
             menuPanel.gameObject.SetActive(panel == menuPanel);
             handoverPanel.gameObject.SetActive(panel == handoverPanel);
             sessionPanel.gameObject.SetActive(panel == sessionPanel);

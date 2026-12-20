@@ -41,6 +41,7 @@ namespace IntoTheBlue
         {
             public GameObject root;
             public readonly List<Item> items = new List<Item>();
+            public ParticleSystem[] particles;
             /// <summary>0 = escondida, 1 = entera.</summary>
             public float amount;
         }
@@ -104,6 +105,9 @@ namespace IntoTheBlue
             Show(chosen >= 0 ? chosen : (mission - 1) % maps.Length);
         }
 
+        /// <summary>El siguiente, para ambientar el menu principal.</summary>
+        public void ShowNext() => Show((current + 1) % maps.Length);
+
         private int IndexOf(string id) => Array.FindIndex(maps, map => map.Id == id);
 
         // --- Cambio ---
@@ -152,6 +156,9 @@ namespace IntoTheBlue
             {
                 foreach (Transform child in Instantiate(map.Decoration, decoration.root.transform).transform)
                 {
+                    // Las particulas no crecen: empiezan a salir.
+                    if (child.GetComponent<ParticleSystem>() != null) continue;
+
                     decoration.items.Add(new Item
                     {
                         transform = child,
@@ -161,6 +168,7 @@ namespace IntoTheBlue
                 }
             }
 
+            decoration.particles = decoration.root.GetComponentsInChildren<ParticleSystem>();
             decoration.root.SetActive(false);
             return decoration;
         }
@@ -170,8 +178,18 @@ namespace IntoTheBlue
         {
             if (Mathf.Approximately(decoration.amount, amount)) return;
 
+            bool arriving = amount > decoration.amount;
             decoration.amount = amount;
             decoration.root.SetActive(amount > 0f);
+            foreach (ParticleSystem system in decoration.particles)
+            {
+                // Al irse, las que quedan acaban su vida deprisa en vez de desaparecer de golpe.
+                ParticleSystem.MainModule main = system.main;
+                main.simulationSpeed = arriving ? 1f : 5f;
+                if (arriving && !system.isEmitting) system.Play(false);
+                else if (!arriving && system.isEmitting) system.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+            }
+
             foreach (Item item in decoration.items)
             {
                 float grown = Mathf.SmoothStep(0f, 1f, (amount - item.delay) / 0.5f);

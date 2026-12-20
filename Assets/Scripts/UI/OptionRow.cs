@@ -53,7 +53,7 @@ namespace IntoTheBlue
             {
                 ColorBlock colors = buttons[i].colors;
                 colors.normalColor = colors.selectedColor = i == current ? selectedColor : normalColor;
-                colors.highlightedColor = Color.Lerp(colors.normalColor, Color.white, 0.3f);
+                colors.highlightedColor = i == current ? selectedColor : Color.Lerp(normalColor, selectedColor, 0.3f);
                 buttons[i].colors = colors;
                 buttons[i].GetComponentInChildren<TMP_Text>().color = i == current ? selectedText : normalText;
             }

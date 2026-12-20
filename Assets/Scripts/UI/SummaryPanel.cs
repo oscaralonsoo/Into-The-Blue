@@ -37,8 +37,10 @@ namespace IntoTheBlue
             SessionReport report = recorder.Report;
             if (report == null) return;
 
-            discomfort = Discomfort.NotRecorded;
-            knee = report.config.AffectedSide == BodySide.Left ? Knee.Left : Knee.Right;
+            // Si ya se habia anotado (la ultima sesion, abierta desde el menu principal), se mantiene.
+            if (!Enum.TryParse(report.kneeDiscomfort, out discomfort)) discomfort = Discomfort.NotRecorded;
+            if (!Enum.TryParse(report.discomfortKnee, out knee))
+                knee = report.config.AffectedSide == BodySide.Left ? Knee.Left : Knee.Right;
 
             ShowResults(report);
             Record();
@@ -50,6 +52,7 @@ namespace IntoTheBlue
             results.Clear();
 
             Line("Pacient", r.patientId);
+            Line("Data", When(r.startedAt));
             Line("Sessió", r.completed ? "Completada" : "Acabada abans d'hora");
             Line("Durada real", Duration(r.durationSeconds));
             Line("Missions completades", $"{r.missionsCompleted} de {r.missionsPlanned}");
@@ -93,6 +96,9 @@ namespace IntoTheBlue
             int count = Enum.GetValues(typeof(T)).Length;
             return (T)(object)(((int)(object)value + direction + count) % count);
         }
+
+        private static string When(string timestamp) =>
+            DateTime.TryParse(timestamp, out DateTime date) ? date.ToString("dd/MM/yyyy HH:mm") : "–";
 
         private static string Seconds(double value) => value > 0 ? $"{value:0.0} s" : "–";
 

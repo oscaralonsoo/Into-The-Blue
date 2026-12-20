@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: Sand
   m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.SeaMap
   displayName: Fons de sorra
-  useSceneLook: 1
+  useSceneLook: 0
   look:
-    water: {r: 0, g: 0, b: 0, a: 0}
-    fogDensity: 0
-    surfaceDeep: {r: 0, g: 0, b: 0, a: 0}
-    surfaceLight: {r: 0, g: 0, b: 0, a: 0}
-    ambient: {r: 0, g: 0, b: 0, a: 0}
-    sun: {r: 0, g: 0, b: 0, a: 0}
-    sunIntensity: 0
-    rays: {r: 0, g: 0, b: 0, a: 0}
-    raysIntensity: 0
-    sand: {r: 0, g: 0, b: 0, a: 0}
-    caustics: {r: 0, g: 0, b: 0, a: 0}
-    causticsStrength: 0
+    water: {r: 0.11372549, g: 0.42352942, b: 0.5254902, a: 1}
+    fogDensity: 0.052
+    surfaceDeep: {r: 0.37254903, g: 0.6627451, b: 0.7372549, a: 1}
+    surfaceLight: {r: 0.8862745, g: 0.9843137, b: 1, a: 1}
+    ambient: {r: 0.36078432, g: 0.54509807, b: 0.6117647, a: 1}
+    sun: {r: 1, g: 0.94509804, b: 0.8392157, a: 1}
+    sunIntensity: 0.72
+    rays: {r: 0.7490196, g: 0.9137255, b: 0.9607843, a: 1}
+    raysIntensity: 0.4
+    sand: {r: 0.76862746, g: 0.7058824, b: 0.56078434, a: 1}
+    caustics: {r: 0.8666667, g: 0.972549, b: 1, a: 1}
+    causticsStrength: 0.3
   decoration: {fileID: 8143567815095926583, guid: 7b99312f651f4774295d2ea27a0bbaca, type: 3}

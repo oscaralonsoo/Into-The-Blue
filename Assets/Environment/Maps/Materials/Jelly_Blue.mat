@@ -32,6 +32,8 @@ Material:
     - _Amplitude: 0.14
     - _CausticStrength: 0
     - _Height: 0.97
+    - _Rim: 0.25
+    - _Shade: 1
     - _Speed: 1.2
     m_Colors:
     - _BaseColor: {r: 0.62352943, g: 0.8156863, b: 1, a: 1}

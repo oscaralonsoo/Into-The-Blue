@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Ridge_Night
+  m_Shader: {fileID: 4800000, guid: 7ebf714dd8c695a4cb1870bb066fdbff, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _ALBEDOMAP
+  - _NORMALMAP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: ae2882a7b9cad7747a8e76b9add509b9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: fef6ace105bdcd14f9b0e58dc722880c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Absorption: 0.02
+    - _BumpScale: 1
+    - _CausticScale: 1.95
+    - _CausticSpeed: 0.7
+    - _CausticStrength: 0.08
+    - _GrainStrength: 0.2
+    - _RippleFrequency: 22
+    - _RippleStrength: 0.35
+    - _UseAlbedoMap: 1
+    - _UseNormalMap: 1
+    m_Colors:
+    - _BaseColor: {r: 0.2901961, g: 0.32941177, b: 0.53333336, a: 1}
+    - _CausticColor: {r: 0.2509804, g: 0.3764706, b: 0.7529412, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

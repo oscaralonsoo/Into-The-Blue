@@ -126,6 +126,29 @@ namespace IntoTheBlue
             }
         }
 
+        /// <summary>La ultima sesion guardada, o null si no hay ninguna que se pueda leer.</summary>
+        public static SessionReport LoadLatest()
+        {
+            if (!Directory.Exists(Folder)) return null;
+
+            // El nombre empieza por la fecha.
+            string[] files = Directory.GetFiles(Folder, "*.json");
+            Array.Sort(files, StringComparer.Ordinal);
+            for (int i = files.Length - 1; i >= 0; i--)
+            {
+                try
+                {
+                    var report = JsonUtility.FromJson<SessionReport>(File.ReadAllText(files[i]));
+                    if (report != null && report.config != null && !string.IsNullOrEmpty(report.startedAt)) return report;
+                }
+                catch (Exception e)
+                {
+                    UnityEngine.Debug.LogWarning($"[SessionReport] No se pudo leer '{files[i]}': {e.Message}");
+                }
+            }
+            return null;
+        }
+
         /// <summary>Guarda el archivo, o lo actualiza si ya existe. False si no se ha podido.</summary>
         public bool Save()
         {

@@ -9,6 +9,9 @@ Shader "IntoTheBlue/Decor"
         _TipColor ("Tip Color", Color) = (1, 1, 1, 1)
         _GlowColor ("Tip Glow", Color) = (0, 0, 0, 1)
 
+        _Shade ("Shade At The Base", Range(0, 1)) = 0.5
+        _Rim ("Rim Light", Range(0, 1)) = 0.25
+
         [Header(Sway)]
         _Height ("Mesh Height", Float) = 1
         _Amplitude ("Sway Amplitude", Range(0, 0.5)) = 0
@@ -37,6 +40,8 @@ Shader "IntoTheBlue/Decor"
             float _Amplitude;
             float _Speed;
             half _CausticStrength;
+            half _Shade;
+            half _Rim;
         CBUFFER_END
 
         TEXTURE2D(_BaseMap);
@@ -59,7 +64,7 @@ Shader "IntoTheBlue/Decor"
             float3 positionWS : TEXCOORD0;
             half3 normalWS : TEXCOORD1;
             float3 uvHeight : TEXCOORD2;
-            float fog : TEXCOORD3;
+            float2 fogGround : TEXCOORD3;
             UNITY_VERTEX_OUTPUT_STEREO
         };
 
@@ -82,7 +87,8 @@ Shader "IntoTheBlue/Decor"
             output.positionCS = TransformWorldToHClip(positionWS);
             output.normalWS = TransformObjectToWorldNormal(input.normalOS);
             output.uvHeight = float3(TRANSFORM_TEX(input.uv, _BaseMap), h);
-            output.fog = ComputeFogFactor(output.positionCS.z);
+            output.fogGround.y = positionWS.y - origin.y;
+            output.fogGround.x = ComputeFogFactor(output.positionCS.z);
             return output;
         }
 
@@ -98,6 +104,8 @@ Shader "IntoTheBlue/Decor"
             // Luz envolvente: deja pasar algo de luz, como una hoja o un coral fino.
             Light light = GetMainLight();
             half wrapped = saturate(dot(normal, light.direction) * 0.6 + 0.4);
+            // Cerca de la arena llega menos luz: asienta cada pieza en el suelo sin sombras reales.
+            albedo *= lerp(_Shade, 1.0, saturate(input.fogGround.y * 2.5));
             half3 color = albedo * (SampleSH(normal) + light.color * wrapped);
 
             float2 uv = input.positionWS.xz * 0.2 + input.positionWS.y * 0.1;
@@ -105,8 +113,13 @@ Shader "IntoTheBlue/Decor"
                                SAMPLE_TEXTURE2D(_CausticTex, sampler_CausticTex, uv * 1.31 - _Time.y * 0.035).r);
             color += _CausticColor.rgb * albedo * (caustic * 4.0 * _CausticReady * _CausticStrength * saturate(normal.y + 0.3));
 
+            // Contraluz en los bordes, como si el agua los iluminara por detras.
+            half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
+            half edge = 1.0 - saturate(dot(normal, view));
+            color += light.color * albedo * (edge * edge * edge * _Rim * 2.0);
+
             color += _GlowColor.rgb * (h * h);
-            return half4(MixFog(color, input.fog), 1);
+            return half4(MixFog(color, input.fogGround.x), 1);
         }
         ENDHLSL
 

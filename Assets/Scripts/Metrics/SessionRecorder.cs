@@ -24,6 +24,13 @@ namespace IntoTheBlue
         /// <summary>Sesion en curso o, si no hay, la ultima terminada.</summary>
         public SessionReport Report { get; private set; }
 
+        /// <summary>Si en este arranque aun no ha habido sesion, recupera la ultima guardada. False si no hay ninguna.</summary>
+        public bool LoadLatest()
+        {
+            Report ??= SessionReport.LoadLatest();
+            return Report != null;
+        }
+
         private PalmReader palms;
         private RepetitionCounter counter;
         private SessionReport.MissionRecord mission;
