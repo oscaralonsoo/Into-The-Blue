@@ -210,7 +210,8 @@ namespace IntoTheBlue
             if (!recording || manager.IsPaused) return;
 
             if (manager.State == SessionState.Rest) restTime += Time.deltaTime;
-            if (manager.State != SessionState.Mission) return;
+            // Mientras se celebra el final, la mision ya no cuenta.
+            if (manager.State != SessionState.Mission || mission.completed) return;
 
             missionTime += Time.deltaTime;
             mission.playSeconds = Round(missionTime);

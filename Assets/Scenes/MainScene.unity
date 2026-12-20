@@ -572,7 +572,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Vols parar? Mant\xE9n\nla m\xE0 a la pausa"
+  m_text: Pausa
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
   m_sharedMaterial: {fileID: 9069041521687843597, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
@@ -1277,7 +1277,6 @@ RectTransform:
   m_Children:
   - {fileID: 334508851}
   - {fileID: 1580565350}
-  - {fileID: 942435388}
   - {fileID: 1682269602}
   - {fileID: 1774319565}
   - {fileID: 1300708868}
@@ -1529,7 +1528,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 75}
-  m_SizeDelta: {x: 225, y: 225}
+  m_SizeDelta: {x: 272.8, y: 272.8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &197329342
 MonoBehaviour:
@@ -8902,7 +8901,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 75}
-  m_SizeDelta: {x: 225, y: 225}
+  m_SizeDelta: {x: 272.8, y: 272.8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &520481074
 MonoBehaviour:
@@ -9869,6 +9868,7 @@ GameObject:
   - component: {fileID: 645082631}
   - component: {fileID: 645082630}
   - component: {fileID: 645082629}
+  - component: {fileID: 645082632}
   m_Layer: 0
   m_Name: SessionAudio
   m_TagString: Untagged
@@ -10100,9 +10100,34 @@ MonoBehaviour:
   manager: {fileID: 1205438333}
   ambience: {fileID: 645082630}
   effects: {fileID: 645082629}
+  ambienceVolume: 0.16
+  fadeSeconds: 4
+  fishTouch: {fileID: 8300000, guid: fb10497a5ec1f5347a2282ccb5b0a2e4, type: 3}
+  bubblePop: {fileID: 8300000, guid: e526a61a6b184ff29466777866bddb48, type: 3}
+  touchVolume: 0.6
+  pitchVariation: 0.08
+  schoolPitchStep: 0.05
+  praise: {fileID: 8300000, guid: 970de8050e734b018af638e50f005fa2, type: 3}
   missionEnd: {fileID: 8300000, guid: 6a000d86677d7164a8749380dd976be9, type: 3}
-  ambienceVolume: 0.35
-  fadeSeconds: 2
+  sessionEnd: {fileID: 8300000, guid: 390715675cb24af0b00b00994ebf00c8, type: 3}
+--- !u!114 &645082632
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 645082627}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 345fcfa2c34e10648b6bf600ea7df85f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.Celebrations
+  manager: {fileID: 1205438333}
+  head: {fileID: 1298798388363688626}
+  praisePrefab: {fileID: 3282709879375759247, guid: a4cc72763d5ad924891f6f52737273c9, type: 3}
+  praisePlace: {x: 1.8, y: 0.7}
+  fountainPrefab: {fileID: 8556528152237559559, guid: 74f208910081f0b4f8d298b7da13115d, type: 3}
+  fountainPlace: {x: 1, y: 1.3, z: 2.4}
 --- !u!1 &648418407
 GameObject:
   m_ObjectHideFlags: 0
@@ -11443,7 +11468,6 @@ RectTransform:
   m_Children:
   - {fileID: 150487545}
   - {fileID: 1112657785}
-  - {fileID: 2006383353}
   - {fileID: 319532661}
   - {fileID: 1172905127}
   - {fileID: 75308154}
@@ -11804,7 +11828,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Resum per al terapeuta
+  m_text: Resum
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
   m_sharedMaterial: {fileID: 9069041521687843597, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
@@ -11995,7 +12019,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 75}
-  m_SizeDelta: {x: 225, y: 225}
+  m_SizeDelta: {x: 272.8, y: 272.8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &799013399
 MonoBehaviour:
@@ -12104,6 +12128,7 @@ MonoBehaviour:
   spawnDistance: 6
   touchDistance: 0.5
   startSpread: 2.5
+  sideClearance: 0.5
   turnTolerance: 30
   moveTolerance: 0.3
   gazeSmoothing: 0.7
@@ -12121,6 +12146,9 @@ MonoBehaviour:
   schoolMinSide: 0.2
   schoolStartSpread: 0.5
   schoolClearSeconds: 2
+  rowSize: 5
+  rowScale: 0.7
+  rowSweepSeconds: 4
   jellyfishHeight: 0.65
   jellyfishGap: 0.12
   pauseButton: {fileID: 1437189393}
@@ -12231,7 +12259,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Taur\xF3:\najup-te"
+  m_text: Esquiva'l
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
   m_sharedMaterial: {fileID: 9069041521687843597, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
@@ -12649,6 +12677,7 @@ MonoBehaviour:
   practiceMessageSeconds: 4
   jellyfishMessageSeconds: 5
   schoolMessageSeconds: 5
+  praiseSeconds: 2.2
 --- !u!1001 &871927392
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13270,7 +13299,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Continua sense esperar
+  m_text: Continua
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
   m_sharedMaterial: {fileID: 9069041521687843597, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
@@ -13349,143 +13378,6 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 939188168}
-  m_CullTransparentMesh: 1
---- !u!1 &942435387
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 942435388}
-  - component: {fileID: 942435390}
-  - component: {fileID: 942435389}
-  m_Layer: 5
-  m_Name: Body
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &942435388
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 942435387}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 180733636}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 215}
-  m_SizeDelta: {x: 1120, y: 60}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &942435389
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 942435387}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: "Quan el porti posat, prem A o X per comen\xE7ar."
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 99d09122484f9f04da44dbd78a2943c2, type: 2}
-  m_sharedMaterial: {fileID: -2678439367886354725, guid: 99d09122484f9f04da44dbd78a2943c2, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.023529412, g: 0.19607843, b: 0.2901961, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 42
-  m_fontSizeBase: 42
-  m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
-  m_fontStyle: 0
-  m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!222 &942435390
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 942435387}
   m_CullTransparentMesh: 1
 --- !u!1 &1003017046
 GameObject:
@@ -14786,7 +14678,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Pausa i repr\xE8n la sessi\xF3"
+  m_text: Pausa
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 99d09122484f9f04da44dbd78a2943c2, type: 2}
   m_sharedMaterial: {fileID: -2678439367886354725, guid: 99d09122484f9f04da44dbd78a2943c2, type: 2}
@@ -15860,6 +15752,8 @@ MonoBehaviour:
   instructionsSeconds: 3.5
   practiceObjects: 3
   missionEndGraceSeconds: 15
+  celebrationSeconds: 3.5
+  schoolPraiseShare: 0.5
   barsReadySeconds: 1
   restAfterLastMission: 0
   skipCalibrationInEditor: 0
@@ -16671,6 +16565,7 @@ MonoBehaviour:
   calibration: {fileID: 577319554}
   xrOrigin: {fileID: 1085439596}
   handRadius: 0.06
+  nearDistance: 0.3
 --- !u!1 &1310231411
 GameObject:
   m_ObjectHideFlags: 0
@@ -16803,9 +16698,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Toca les bombolles
-
-    amb el cap'
+  m_text: Toca les bombolles
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
   m_sharedMaterial: {fileID: 9069041521687843597, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
@@ -17353,7 +17246,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Salta el descans, si \xE9s opcional"
+  m_text: Salta el descans
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 99d09122484f9f04da44dbd78a2943c2, type: 2}
   m_sharedMaterial: {fileID: -2678439367886354725, guid: 99d09122484f9f04da44dbd78a2943c2, type: 2}
@@ -18793,7 +18686,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Toca els peixos\namb la m\xE0"
+  m_text: Toca els peixos
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
   m_sharedMaterial: {fileID: 9069041521687843597, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
@@ -20064,6 +19957,7 @@ MonoBehaviour:
   frameSeconds: 1.1
   playScale: 0.85
   playHeight: -330
+  bounceSeconds: 0.45
 --- !u!1 &1678527831
 GameObject:
   m_ObjectHideFlags: 0
@@ -20099,7 +19993,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 205, y: 205}
+  m_SizeDelta: {x: 264, y: 264}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1678527833
 MonoBehaviour:
@@ -20392,9 +20286,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Segueix els bancs
-
-    de peixos'
+  m_text: Segueix-los
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
   m_sharedMaterial: {fileID: 9069041521687843597, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
@@ -20955,7 +20847,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Acaba la sessi\xF3"
+  m_text: Acaba
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 99d09122484f9f04da44dbd78a2943c2, type: 2}
   m_sharedMaterial: {fileID: -2678439367886354725, guid: 99d09122484f9f04da44dbd78a2943c2, type: 2}
@@ -21323,7 +21215,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 75}
-  m_SizeDelta: {x: 225, y: 225}
+  m_SizeDelta: {x: 272.8, y: 272.8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1800683756
 MonoBehaviour:
@@ -21870,7 +21762,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 75}
-  m_SizeDelta: {x: 225, y: 225}
+  m_SizeDelta: {x: 272.8, y: 272.8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1836777773
 MonoBehaviour:
@@ -21983,9 +21875,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Medusa:
-
-    no la toquis'
+  m_text: No la toquis
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
   m_sharedMaterial: {fileID: 9069041521687843597, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
@@ -23156,143 +23046,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2006383352
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2006383353}
-  - component: {fileID: 2006383355}
-  - component: {fileID: 2006383354}
-  m_Layer: 5
-  m_Name: Goal
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &2006383353
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2006383352}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 742421948}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 480}
-  m_SizeDelta: {x: 1620, y: 60}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2006383354
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2006383352}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_text: Els animals s'acosten. Ajup-te fins on puguis sense dolor i toca'ls.
-  m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 99d09122484f9f04da44dbd78a2943c2, type: 2}
-  m_sharedMaterial: {fileID: -2678439367886354725, guid: 99d09122484f9f04da44dbd78a2943c2, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
-  m_fontColor32:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 0.17254902, g: 0.3529412, b: 0.4392157, a: 1}
-  m_enableVertexGradient: 0
-  m_colorMode: 3
-  m_fontColorGradient:
-    topLeft: {r: 1, g: 1, b: 1, a: 1}
-    topRight: {r: 1, g: 1, b: 1, a: 1}
-    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
-    bottomRight: {r: 1, g: 1, b: 1, a: 1}
-  m_fontColorGradientPreset: {fileID: 0}
-  m_spriteAsset: {fileID: 0}
-  m_tintAllSprites: 0
-  m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
-  m_overrideHtmlColors: 0
-  m_faceColor:
-    serializedVersion: 2
-    rgba: 4294967295
-  m_fontSize: 40
-  m_fontSizeBase: 40
-  m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
-  m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 512
-  m_textAlignment: 65535
-  m_characterSpacing: 0
-  m_characterHorizontalScale: 1
-  m_wordSpacing: 0
-  m_lineSpacing: 0
-  m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
-  m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
-  m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
-  m_linkedTextComponent: {fileID: 0}
-  parentLinkedComponent: {fileID: 0}
-  m_enableKerning: 0
-  m_ActiveFontFeatures: 6e72656b
-  m_enableExtraPadding: 0
-  checkPaddingRequired: 0
-  m_isRichText: 1
-  m_EmojiFallbackSupport: 1
-  m_parseCtrlCharacters: 1
-  m_isOrthographic: 1
-  m_isCullingEnabled: 0
-  m_horizontalMapping: 0
-  m_verticalMapping: 0
-  m_uvLineOffset: 0
-  m_geometrySortingOrder: 0
-  m_IsTextObjectScaleStatic: 0
-  m_VertexBufferAutoSizeReduction: 0
-  m_useMaxVisibleDescender: 1
-  m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
-  m_isUsingLegacyAnimationComponent: 0
-  m_isVolumetricText: 0
-  m_hasFontAssetChanged: 0
-  m_baseMaterial: {fileID: 0}
-  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!222 &2006383355
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2006383352}
-  m_CullTransparentMesh: 1
 --- !u!1 &2012155402
 GameObject:
   m_ObjectHideFlags: 0
@@ -23772,7 +23525,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 75}
-  m_SizeDelta: {x: 225, y: 225}
+  m_SizeDelta: {x: 272.8, y: 272.8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2106907315
 MonoBehaviour:
@@ -24059,9 +23812,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Mostra les mans,
-
-    sense comandaments'
+  m_text: Mostra les mans
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 41977b2095abeba45999e3bac24f3fb6, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 9166b4ffd73acff4a9c36b2f51b35ca1, type: 2}

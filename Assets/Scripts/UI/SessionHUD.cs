@@ -12,9 +12,15 @@ namespace IntoTheBlue
         [SerializeField, Min(0f)] private float jellyfishMessageSeconds = 5f;
         [SerializeField, Min(0f)] private float schoolMessageSeconds = 5f;
 
+        [SerializeField, Min(0f)] private float praiseSeconds = 2.2f;
+
         private const string SharkWarning = "Ajup-te!";
         private const string SchoolMessage = "Segueix-los!";
+        private const string RowMessage = "Segueix-les!";
         private const string JellyfishMessage = "No la toquis!";
+        private const string PraiseMessage = "Molt ben fet!";
+        private const string SharkPraiseMessage = "Ben esquivat!";
+        private const string MissionMessage = "Missió completada!";
 
         private string textBeforePause = "";
 
@@ -28,6 +34,8 @@ namespace IntoTheBlue
             manager.OnSharkWarning += ShowSharkWarning;
             manager.OnSharkResolved += HideSharkWarning;
             manager.OnJellyfishArriving += ShowJellyfishMessage;
+            manager.OnPraise += ShowPraise;
+            manager.OnMissionEnded += ShowMissionCompleted;
         }
 
         private void OnDisable()
@@ -40,6 +48,8 @@ namespace IntoTheBlue
             manager.OnSharkWarning -= ShowSharkWarning;
             manager.OnSharkResolved -= HideSharkWarning;
             manager.OnJellyfishArriving -= ShowJellyfishMessage;
+            manager.OnPraise -= ShowPraise;
+            manager.OnMissionEnded -= ShowMissionCompleted;
         }
 
         private void ShowState(SessionState state)
@@ -68,7 +78,7 @@ namespace IntoTheBlue
 
                 case SessionState.Finished:
                     // Sin recuento: los resultados son para el terapeuta (SummaryPanel).
-                    Set("Molt bona feina!\nJa et pots treure el visor");
+                    Set("Molt bona feina!");
                     break;
             }
         }
@@ -82,7 +92,23 @@ namespace IntoTheBlue
         private void HideSharkWarning(bool dodged) => Clear();
 
         private void ShowJellyfishMessage() => ShowFor(JellyfishMessage, jellyfishMessageSeconds);
-        private void ShowSchoolMessage() => ShowFor(SchoolMessage, schoolMessageSeconds);
+        private void ShowSchoolMessage() => 
+            ShowFor(manager.Config.UsesBubbles ? RowMessage : SchoolMessage, schoolMessageSeconds);
+
+
+        private void ShowPraise(PraiseReason reason)
+        {
+            // El aviso del tiburon es lo primero: no se tapa con nada.
+            if (!manager.Config.feedback.visual || text.text == SharkWarning) return;
+            ShowFor(reason == PraiseReason.Shark ? SharkPraiseMessage : PraiseMessage, praiseSeconds);
+        }
+
+        /// <summary>Se quita solo al empezar el descanso o al acabar la sesion.</summary>
+        private void ShowMissionCompleted(int mission)
+        {
+            CancelInvoke(nameof(Clear));
+            Set(manager.Config.feedback.visual ? MissionMessage : "");
+        }
 
         private void ShowFor(string message, float seconds)
         {
@@ -93,15 +119,17 @@ namespace IntoTheBlue
 
         private void ShowTutorial(TutorialTopic topic) => Set(TutorialText(topic));
 
-        private string TutorialText(TutorialTopic topic)
+        private static string TutorialText(TutorialTopic topic)
         {
             switch (topic)
             {
-                case TutorialTopic.School: return "Banc de peixos: segueix-los amb la mà";
-                case TutorialTopic.Shark: return "Tauró: ajup-te";
-                case TutorialTopic.Jellyfish: return "Medusa: no la toquis";
-                case TutorialTopic.Pause: return "Vols parar? Mantén la mà aquí";
-                default: return manager.Config.UsesBubbles ? "Toca les bombolles amb el cap" : "Toca els peixos amb la mà";
+                case TutorialTopic.TouchBubbles: return "Toca les bombolles";
+                case TutorialTopic.School: return "Segueix-los";
+                case TutorialTopic.BubbleRow: return "Segueix-les";
+                case TutorialTopic.Shark: return "Esquiva'l";
+                case TutorialTopic.Jellyfish: return "No la toquis";
+                case TutorialTopic.Pause: return "Vols parar?";
+                default: return "Toca els peixos";
             }
         }
 
@@ -130,7 +158,7 @@ namespace IntoTheBlue
                 case PauseReason.BarReleased:
                     return "Pausa\n" + BarService.Caption(manager.Config);
                 case PauseReason.Patient:
-                    return "Pausa\nMantén la mà per continuar";
+                    return "Continuem?";
                 default:
                     return "Pausa";
             }

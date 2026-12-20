@@ -52,6 +52,9 @@ namespace IntoTheBlue
         /// <summary>Sitio en el que flota. Los peces se reparten alrededor.</summary>
         public Vector3 Place { get; private set; }
 
+        /// <summary>Ha flotado todo su rato sin que la tocasen.</summary>
+        public bool Stayed { get; private set; }
+
         /// <summary>true = evitada, false = la mano la ha tocado.</summary>
         public event Action<bool> OnResolved;
 
@@ -122,7 +125,9 @@ namespace IntoTheBlue
 
                 case Phase.Hovering:
                     transform.position = Place + Vector3.up * (Mathf.Sin(phaseTime * 1.3f) * 0.02f);
-                    if (phaseTime >= hoverSeconds) Leave(true);
+                    if (phaseTime < hoverSeconds) break;
+                    Stayed = true;
+                    Leave(true);
                     break;
 
                 case Phase.Leaving:

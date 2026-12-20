@@ -19,8 +19,8 @@ namespace IntoTheBlue
         Practice
     }
 
-    /// <summary>Tarjetas del tutorial, despues de las posturas que ya se practican al calibrar.</summary>
-    public enum TutorialTopic { Touch, School, Shark, Jellyfish, Pause }
+    /// <summary>Lo que el paciente acaba de hacer bien.</summary>
+    public enum PraiseReason { School, Shark, Jellyfish }
 
     public enum PauseReason
     {
@@ -55,6 +55,12 @@ namespace IntoTheBlue
 
         [Tooltip("Segundos maximos que se espera a que terminen los objetos en vuelo al acabar una mision.")]
         [SerializeField, Min(0f)] private float missionEndGraceSeconds = 15f;
+
+        [Tooltip("Segundos para celebrar el final de cada mision, antes del descanso.")]
+        [SerializeField, Min(0f)] private float celebrationSeconds = 3.5f;
+
+        [Tooltip("Parte de un banco que hay que tocar para celebrarlo. Si se tocan menos no se dice nada.")]
+        [SerializeField, Range(0f, 1f)] private float schoolPraiseShare = 0.5f;
 
         [Tooltip("Segundos que las manos deben estar en las barras antes de empezar cada mision.")]
         [SerializeField, Min(0f)] private float barsReadySeconds = 1f;
@@ -123,6 +129,9 @@ namespace IntoTheBlue
         /// <summary>true = evitada, false = la mano la ha tocado. Tambien en la mision de prueba.</summary>
         public event Action<bool> OnJellyfishResolved;
 
+        /// <summary>Ha seguido un banco, esquivado un tiburon o evitado una medusa. Tambien en la mision de prueba.</summary>
+        public event Action<PraiseReason> OnPraise;
+
         private Coroutine runner;
         private bool skipRest;
 
@@ -140,6 +149,8 @@ namespace IntoTheBlue
             spawner.OnSharkResolved += HandleSharkResolved;
             spawner.OnJellyfishArriving += HandleJellyfishArriving;
             spawner.OnJellyfishResolved += HandleJellyfishResolved;
+            spawner.OnJellyfishStayed += PraiseJellyfish;
+            spawner.OnSchoolFinished += HandleSchoolFinished;
         }
 
         private void OnDisable()
@@ -152,6 +163,8 @@ namespace IntoTheBlue
                 spawner.OnSharkResolved -= HandleSharkResolved;
                 spawner.OnJellyfishArriving -= HandleJellyfishArriving;
                 spawner.OnJellyfishResolved -= HandleJellyfishResolved;
+                spawner.OnJellyfishStayed -= PraiseJellyfish;
+                spawner.OnSchoolFinished -= HandleSchoolFinished;
             }
             if (IsPaused) SetPaused(false);
         }
@@ -251,16 +264,19 @@ namespace IntoTheBlue
                 yield return CountDown(1.5f, false);
             }
 
-            // 2. Instrucciones
+            // 2. Instrucciones, solo las que hacen falta
             SetState(SessionState.Instructions);
-            foreach (TutorialTopic topic in TutorialTopics())
+            List<TutorialTopic> lessons = Config.PendingTutorial();
+            foreach (TutorialTopic topic in lessons)
             {
                 OnTutorial?.Invoke(topic);
                 yield return CountDown(instructionsSeconds, false);
             }
 
-            // 3. Mision de prueba
-            if (Config.session.practice) yield return RunPractice();
+            // 3. Mision de prueba, si es la primera vez que toca peces o burbujas
+            bool firstTime = lessons.Contains(TutorialTopic.TouchFish) || lessons.Contains(TutorialTopic.TouchBubbles);
+            if (firstTime) yield return RunPractice();
+            RememberTutorial(lessons);
 
             // 4. Misiones con descanso
             int total = Config.MissionCount;
@@ -276,17 +292,13 @@ namespace IntoTheBlue
             Finish(true);
         }
 
-        /// <summary>Solo lo que va a salir en esta sesion.</summary>
-        private IEnumerable<TutorialTopic> TutorialTopics()
+        private void RememberTutorial(List<TutorialTopic> lessons)
         {
-            yield return TutorialTopic.Touch;
-            if (Config.Mode != GameMode.A && Config.difficulty.schools > 0) yield return TutorialTopic.School;
-            if (Config.difficulty.sharks > 0) yield return TutorialTopic.Shark;
+            Config.MarkTutorialSeen(lessons);
+            if (!GameConfig.IsSavedPatient(Config.patientId)) return;
 
-            // En el modo A las manos estan en las barras: ni medusas ni boton de pausa durante la mision.
-            if (Config.Mode == GameMode.A) yield break;
-            if (Config.difficulty.jellyfish > 0) yield return TutorialTopic.Jellyfish;
-            yield return TutorialTopic.Pause;
+            Config.SavePatient();
+            Config.Save();
         }
 
         private IEnumerator WaitForBars()
@@ -334,8 +346,11 @@ namespace IntoTheBlue
                 yield return null;
             }
 
-            spawner.ClearAll();
+            if (spawner.ActiveCount > 0) spawner.ClearAll();
             OnMissionEnded?.Invoke(MissionIndex);
+
+            yield return CountDown(celebrationSeconds, false);
+            spawner.ClearAll();
         }
 
         private IEnumerator RunRest()
@@ -392,7 +407,18 @@ namespace IntoTheBlue
 
         private void HandleSchoolArriving() => OnSchoolArriving?.Invoke();
         private void HandleSharkWarning() => OnSharkWarning?.Invoke();
-        private void HandleSharkResolved(bool dodged) => OnSharkResolved?.Invoke(dodged);
+        private void HandleSharkResolved(bool dodged)
+        {
+            OnSharkResolved?.Invoke(dodged);
+            if (dodged) OnPraise?.Invoke(PraiseReason.Shark);
+        }
+
+        private void PraiseJellyfish() => OnPraise?.Invoke(PraiseReason.Jellyfish);
+
+        private void HandleSchoolFinished(int touched, int total)
+        {
+            if (touched > 0 && touched >= total * schoolPraiseShare) OnPraise?.Invoke(PraiseReason.School);
+        }
         private void HandleJellyfishArriving() => OnJellyfishArriving?.Invoke();
         private void HandleJellyfishResolved(bool avoided) => OnJellyfishResolved?.Invoke(avoided);
 

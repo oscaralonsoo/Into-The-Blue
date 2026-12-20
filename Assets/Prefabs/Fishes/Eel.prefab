@@ -268,6 +268,7 @@ GameObject:
   - component: {fileID: 2375227396227763241}
   - component: {fileID: 3649634647371018530}
   - component: {fileID: 1758193108268422064}
+  - component: {fileID: 6993287799596432248}
   m_Layer: 0
   m_Name: Eel
   m_TagString: Untagged
@@ -308,8 +309,10 @@ MonoBehaviour:
   scale: 1
   maxTurn: 40
   zoneHalfDepth: 0.4
+  passDistance: 0.7
+  zoneDetour: {x: 0.18, y: 0.1}
   missFadeSeconds: 1
-  touchedDestroyDelay: 0.25
+  touchedDestroyDelay: 0.85
   touchRadius: 0.15
   displayName: Anguila
   icon: {fileID: 0}
@@ -329,9 +332,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.TouchFeedback
   renderers: []
+  nearGlow: 0.35
   flashColor: {r: 1, g: 1, b: 0.6, a: 1}
-  glowStrength: 0.6
-  popScale: 1.25
-  duration: 0.2
-  clip: {fileID: 8300000, guid: fb10497a5ec1f5347a2282ccb5b0a2e4, type: 3}
-  volume: 0.7
+  glowStrength: 0.7
+  popScale: 1.4
+  popSeconds: 0.16
+  bursts: 0
+  leaveSeconds: 0.65
+  rise: 0.35
+  turns: 1
+  burstPrefab: {fileID: 8366855229763004025, guid: c5f154f91ba3fd747bb75da077dc8535, type: 3}
+  sparkleColor: {r: 0.65, g: 1, b: 0.6, a: 1}
+  burstAway: 0.1
+--- !u!114 &6993287799596432248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7526867696772115939}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d94505a34d5dff648ade8fd90a6bd1e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IntoTheBlue.SpawnEffect
+  bubblesPrefab: {fileID: 6476043525071548540, guid: 49f2055443ee2b04ca8c2c2b1e02e3a7, type: 3}
+  bubbleCount: 26
+  growSeconds: 0.9
+  overshoot: 1.4
+  glowColor: {r: 0.55, g: 0.95, b: 1, a: 1}
+  glowStrength: 0.9

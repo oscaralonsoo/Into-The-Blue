@@ -78,7 +78,7 @@ public class CrouchCalibration : MonoBehaviour
 
             StandingHeight = average;
             CurrentState = State.Crouching;
-            Show("Ajup-te\n<size=60%>Només fins on puguis sense dolor</size>");
+            Show("Ajup-te\n<size=60%>Sense dolor</size>");
         }
         else if (CurrentState == State.Crouching)
         {

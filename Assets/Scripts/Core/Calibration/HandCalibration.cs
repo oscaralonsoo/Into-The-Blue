@@ -136,7 +136,7 @@ public class HandCalibration : MonoBehaviour
         {
             case Step.Rest:
                 anchor = float.MinValue;
-                Say("Dret i quiet, braços avall");
+                Say("Braços avall");
                 break;
             case Step.Reach:
                 anchor = extreme = RestY;
@@ -144,7 +144,7 @@ public class HandCalibration : MonoBehaviour
                 break;
             case Step.Crouch:
                 anchor = extreme = RestY;
-                Say("Ajup-te, mà avall\n<size=60%>Només fins on puguis sense dolor</size>");
+                Say("Ajup-te, mà avall\n<size=60%>Sense dolor</size>");
                 break;
             case Step.Rise:
                 Say("Torna a pujar");

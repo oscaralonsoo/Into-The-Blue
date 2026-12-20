@@ -28,6 +28,8 @@ namespace IntoTheBlue
         [Header("Radios de contacto")]
         [Tooltip("Radio de la palma. Se suma al radio del objeto: mas grande = mas facil tocar.")]
         [SerializeField, Min(0f)] private float handRadius = 0.06f;
+        [Tooltip("Metros antes del contacto en los que el objeto empieza a iluminarse. Solo es un efecto visual.")]
+        [SerializeField, Min(0.01f)] private float nearDistance = 0.3f;
 
         /// <summary>Un objeto ha sido tocado, y por quien. Para las metricas.</summary>
         public event Action<TargetObject, TouchSource> OnTouch;
@@ -85,7 +87,9 @@ namespace IntoTheBlue
                 if (obj == null || obj.State != ObjectState.Touchable) continue;
 
                 float reach = radius + obj.CurrentTouchRadius;
-                if ((obj.transform.position - point).sqrMagnitude > reach * reach) continue;
+                float gap = Vector3.Distance(obj.transform.position, point) - reach;
+                obj.Nearness = Mathf.Max(obj.Nearness, 1f - Mathf.Clamp01(gap / nearDistance));
+                if (gap > 0f) continue;
 
                 if (obj.TryTouch()) OnTouch?.Invoke(obj, source);
             }

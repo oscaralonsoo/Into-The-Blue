@@ -59,7 +59,7 @@ namespace IntoTheBlue
             Line("Descansos", r.restsSkipped > 0 ? $"{r.restsTaken} ({r.restsSkipped} escurçats)" : $"{r.restsTaken}");
             Line("Objectes tocats", $"{r.objectsTouched} de {r.objectsTouched + r.objectsMissed}");
             int schoolFish = r.schoolFishTouched + r.schoolFishMissed;
-            if (schoolFish > 0) Line("Peixets dels bancs tocats", $"{r.schoolFishTouched} de {schoolFish}");
+            if (schoolFish > 0) Line(r.config.UsesBubbles ? "Bombolles de les files" : "Peixets dels bancs", $"{r.schoolFishTouched} de {schoolFish}");
             int sharks = r.sharksDodged + r.sharksHit;
             if (sharks > 0) Line("Taurons esquivats", $"{r.sharksDodged} de {sharks}");
             int jellyfish = r.jellyfishAvoided + r.jellyfishTouched;
@@ -86,7 +86,8 @@ namespace IntoTheBlue
             report.kneeDiscomfort = discomfort.ToString();
             report.discomfortKnee = discomfort >= Discomfort.Mild ? knee.ToString() : "";
 
-            fileText.text = report.Save() ? $"Desat: {report.FileName}" : "No s'ha pogut desar la sessió";
+            // Solo se avisa si algo ha ido mal.
+            fileText.text = report.Save() ? "" : "No s'ha pogut desar la sessió";
             discomfortRow.Refresh();
             kneeRow.Refresh();
         }

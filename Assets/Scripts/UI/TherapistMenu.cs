@@ -49,12 +49,7 @@ namespace IntoTheBlue
             newPatientButton.onClick.AddListener(AddPatient);
 
             modeRow.Setup("Com jugarà?",
-                new[]
-                {
-                    Option("Dues barres", "Bombolles amb el cap"),
-                    Option("Una barra", "Peixos amb una mà"),
-                    Option("Sense barres", "Peixos amb les mans")
-                },
+                new[] { "Dues barres", "Una barra", "Sense barres" },
                 () => (int)Config.Mode,
                 i => Change(() => Config.mode = ((GameMode)i).ToString()));
             sideRow.Setup("Costat afectat", new[] { "Esquerre", "Dret" },
@@ -62,12 +57,7 @@ namespace IntoTheBlue
                 i => Change(() => Config.affectedSide = ((BodySide)i).ToString()),
                 () => !Config.UsesBubbles);
             levelRow.Setup("Dificultat",
-                new[]
-                {
-                    Option("Suau", "Lent, s'ajup poc"),
-                    Option("Mitjana", "Ritme normal"),
-                    Option("Intensa", "Ràpid, s'ajup més")
-                },
+                new[] { "Suau", "Mitjana", "Intensa" },
                 () => Config.difficulty.Level.HasValue ? (int)Config.difficulty.Level.Value : -1,
                 i => Change(() => Config.difficulty.Apply((DifficultyLevel)i)));
             timeRow.Setup("Temps de joc", Array.ConvertAll(minutes, m => $"{m:0} min"),
@@ -106,8 +96,8 @@ namespace IntoTheBlue
             patientRow.Refresh();
             patientRow.ShowArrows(Patients().Count > 1);
             patientNote.text = GameConfig.IsSavedPatient(Config.patientId)
-                ? "Amb els ajustos de l'última sessió"
-                : "Pacient nou, amb els ajustos recomanats";
+                ? ""
+                : "Pacient nou";
 
             modeRow.Refresh();
             sideRow.Refresh();
@@ -115,7 +105,7 @@ namespace IntoTheBlue
             timeRow.Refresh();
             advanced.Refresh();
 
-            summary.text = $"{Describe()}\n{Schedule()}";
+            summary.text = Schedule();
         }
 
         // --- Pacientes ---
@@ -159,37 +149,14 @@ namespace IntoTheBlue
 
         // --- Textos ---
 
-        private static string Option(string title, string hint) => $"{title}\n<size=65%>{hint}</size>";
-
-        /// <summary>Que hara el paciente, en una frase, para comprobarlo de un vistazo.</summary>
-        private string Describe()
-        {
-            switch (Config.Mode)
-            {
-                case GameMode.A:
-                    return "Tocarà bombolles amb el cap, agafat a les dues barres.";
-                case GameMode.B:
-                    return Config.FreeHand == BodySide.Left
-                        ? "Tocarà peixos amb la mà esquerra, agafat amb la dreta."
-                        : "Tocarà peixos amb la mà dreta, agafat amb l'esquerra.";
-                default:
-                    if (Config.EffectiveObjectSide == ObjectSide.Both) return "Tocarà peixos a banda i banda, per igual.";
-                    bool left = (Config.EffectiveObjectSide == ObjectSide.Affected) ==
-                                (Config.AffectedSide == BodySide.Left);
-                    return left
-                        ? "Tocarà peixos a banda i banda, més a l'esquerra."
-                        : "Tocarà peixos a banda i banda, més a la dreta.";
-            }
-        }
-
         private string Schedule()
         {
             int missions = Config.MissionCount;
             float total = missions * Config.session.missionSeconds + (missions - 1) * Config.session.restSeconds;
             int rounded = Mathf.CeilToInt(total / 60f);
-            return missions == 1
-                ? $"1 missió · uns {rounded} min"
-                : $"{missions} missions · uns {rounded} min en total, amb els descansos";
+            string text = missions == 1 ? "1 missió" : $"{missions} missions";
+            text += $" · {rounded} min";
+            return Config.PendingTutorial().Count > 0 ? text + " · amb tutorial" : text;
         }
     }
 }

@@ -20,6 +20,8 @@ namespace IntoTheBlue
             public Sprite[] pictures;
             [Tooltip("Sale durante el juego: mas pequeno y mas abajo.")]
             public bool duringPlay;
+            [Tooltip("Felicitacion: aparece con un pequeno bote.")]
+            public bool praise;
             [Tooltip("Frase completa que tiene que decir la grabacion.")]
             [TextArea] public string spoken;
             public AudioClip clip;

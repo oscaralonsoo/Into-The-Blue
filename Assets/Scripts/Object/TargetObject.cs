@@ -39,6 +39,13 @@ namespace IntoTheBlue
         [Tooltip("Metros, antes y despues del punto objetivo, durante los que se puede tocar.")]
         [SerializeField, Min(0.1f)] private float zoneHalfDepth = 0.4f;
 
+        [Tooltip("Metros que se sigue pudiendo tocar despues del punto objetivo, para que no se escape justo de las manos.")]
+        [SerializeField, Min(0.1f)] private float passDistance = 0.4f;
+
+        [Tooltip("Metros que se aparta como mucho de su punto dentro de la zona (x = a los lados, y = en altura). " +
+                 "Conserva su forma de nadar, pero siempre al alcance del paciente.")]
+        [SerializeField] private Vector2 zoneDetour = new Vector2(0.18f, 0.1f);
+
         [Tooltip("Segundos que tarda en desvanecerse si no se toca.")]
         [SerializeField, Min(0.1f)] private float missFadeSeconds = 1f;
 
@@ -59,6 +66,30 @@ namespace IntoTheBlue
         /// <summary>Radio de contacto que tendra con un tamano base dado. Sirve para el prefab, antes de instanciarlo.</summary>
         public float RadiusForBaseScale(float baseScale) => touchRadius * baseScale * scale;
 
+        /// <summary>Metros despues del punto objetivo en los que todavia se puede tocar.</summary>
+        public float PassDistance => passDistance;
+
+        /// <summary>Tamano final de esta instancia. Al aparecer el dibujo empieza mas pequeno (SpawnEffect).</summary>
+        public float FullScale => initialized ? fullScale.x : transform.lossyScale.x;
+
+        /// <summary>0 = todavia no se ve, 1 = a su tamano. No cambia el radio de contacto.</summary>
+        public float AppearScale { get; set; } = 1f;
+
+        /// <summary>Cercania de la mano (o la cabeza): 0 = lejos, 1 = la toca. Lo pone el TouchDetector en cada frame.</summary>
+        public float Nearness { get; set; }
+
+        /// <summary>Hay una medusa cerca: dentro de la zona va recto, para no acercar la mano a ella.</summary>
+        public bool Calm { get; set; }
+
+        /// <summary>
+        /// Metros hacia su derecha que se va apartando desde el punto objetivo hasta la altura del paciente,
+        /// para pasarle por el lado y no por la cara. Lo pone el spawner.
+        /// </summary>
+        public float SideStep { get; set; }
+
+        /// <summary>Metros desde el punto objetivo hasta el paciente. Lo pone el spawner.</summary>
+        public float PatientDistance { get; set; } = 0.5f;
+
         /// <summary>Escala que tendra con un tamano base dado.</summary>
         public float ScaleForBaseScale(float baseScale) => baseScale * scale;
 
@@ -77,6 +108,8 @@ namespace IntoTheBlue
         /// <summary>Segundos dentro de la zona hasta el contacto. -1 si no se ha tocado.</summary>
         public float ReactionTime { get; private set; } = -1f;
 
+        /// <summary>Acaba de salir, ya colocado en su sitio.</summary>
+        public event Action<TargetObject> OnSpawned;
         public event Action<TargetObject> OnBecameTouchable;
         public event Action<TargetObject> OnTouched;
         public event Action<TargetObject> OnMissed;
@@ -95,6 +128,8 @@ namespace IntoTheBlue
         private float fadeTimer;
         private float seed;
         private bool initialized;
+        private Vector2 zoneWeight;
+        private float calmWeight;
 
         /// <summary>Valor aleatorio 0-1 fijo por objeto. Sirve para que no se muevan todos sincronizados.</summary>
         protected float Seed => seed;
@@ -133,12 +168,16 @@ namespace IntoTheBlue
             initialized = true;
 
             transform.SetPositionAndRotation(start, Quaternion.LookRotation(direction));
+
+            zoneWeight = ZoneWeight();
+            calmWeight = Calm ? 0f : 1f;
+            OnSpawned?.Invoke(this);
         }
 
         /// <summary>
         /// Desvio del trayecto en metros: x = lateral, y = vertical.
-        /// El objeto lo anula solo antes de entrar en la zona, asi que cualquier subclase
-        /// llega siempre a la altura objetivo sin que GetOffset tenga que preocuparse.
+        /// Al entrar en la zona el objeto lo reduce solo hasta 'zoneDetour', asi que cualquier subclase
+        /// sigue nadando a su manera delante del paciente sin salirse de su alcance.
         /// </summary>
         /// <param name="progress">0 al salir, 1 al llegar al punto objetivo.</param>
         /// <param name="time">Segundos desde que salio.</param>
@@ -146,7 +185,7 @@ namespace IntoTheBlue
 
         /// <summary>
         /// Cambios de ritmo: 1 = velocidad normal. Debe dar 1 de media, para que tarde lo mismo en llegar.
-        /// Dentro de la zona de contacto siempre va a velocidad normal.
+        /// Dentro de la zona de contacto el cambio es la mitad.
         /// </summary>
         protected virtual float GetSpeedFactor(float time) => 1f;
 
@@ -181,6 +220,7 @@ namespace IntoTheBlue
 
             float dt = Time.deltaTime;
             elapsed += dt;
+            calmWeight = Mathf.MoveTowards(calmWeight, Calm ? 0f : 1f, dt);
 
             switch (State)
             {
@@ -196,7 +236,7 @@ namespace IntoTheBlue
                 case ObjectState.Touchable:
                     Advance(dt);
                     timeInZone += dt;
-                    if (traveled > approachDistance + zoneHalfDepth)
+                    if (traveled > approachDistance + passDistance)
                     {
                         State = ObjectState.Missed;
                         OnMissed?.Invoke(this);
@@ -204,22 +244,24 @@ namespace IntoTheBlue
                     break;
 
                 case ObjectState.Missed:
-                    // Sin aviso negativo: se queda donde esta y se desvanece (encoge) suavemente.
+                    // Sin aviso negativo: sigue nadando y se desvanece (encoge) suavemente.
+                    Advance(dt);
                     fadeTimer += dt;
                     float t = Mathf.Clamp01(fadeTimer / missFadeSeconds);
-                    transform.localScale = fullScale * (1f - t * t * (3f - 2f * t));
+                    AppearScale = 1f - t * t * (3f - 2f * t);
                     if (t >= 1f) Destroy(gameObject);
-                    return;
+                    break;
             }
 
+            transform.localScale = fullScale * AppearScale;
             ApplyPosition();
         }
 
         private void Advance(float dt)
         {
-            float step = speed * dt;
-            if (State == ObjectState.Approaching)
-                step *= Mathf.Max(0f, Mathf.Lerp(1f, GetSpeedFactor(elapsed), DetourWeight()));
+            const float zoneRhythm = 0.5f;
+            float rhythm = Mathf.Lerp(zoneRhythm, 1f, DetourWeight()) * Mathf.SmoothStep(0f, 1f, traveled);
+            float step = speed * dt * Mathf.Max(0f, Mathf.Lerp(1f, GetSpeedFactor(elapsed), rhythm));
 
             basePosition += direction * step;
             traveled += step;
@@ -227,13 +269,16 @@ namespace IntoTheBlue
 
         private void ApplyPosition()
         {
-            Vector3 position = basePosition;
+            float progress = Mathf.Clamp01(traveled / approachDistance);
+            float weight = DetourWeight();
+            float start = Mathf.SmoothStep(0f, 1f, traveled / StartDistance);
+            Vector2 offset = GetOffset(progress, elapsed) * (movement * start);
+            offset = Vector2.Scale(offset, Vector2.Lerp(zoneWeight * calmWeight, Vector2.one, weight));
+            offset.x += SideStep * Mathf.SmoothStep(0f, 1f, (traveled - approachDistance) / PatientDistance);
+            Vector3 position = basePosition + right * offset.x + Vector3.up * offset.y;
 
             if (State == ObjectState.Approaching)
             {
-                float progress = Mathf.Clamp01(traveled / approachDistance);
-                Vector2 offset = GetOffset(progress, elapsed) * (movement * DetourWeight());
-                position += right * offset.x + Vector3.up * offset.y;
                 OnApproach(Mathf.Clamp01(traveled / Mathf.Max(0.1f, approachDistance - zoneHalfDepth)));
             }
 
@@ -253,19 +298,36 @@ namespace IntoTheBlue
         }
 
         /// <summary>
-        /// 1 = desvio completo, 0 = ninguno. Se anula del todo al entrar en la zona de contacto,
-        /// asi la altura objetivo (y la posicion lateral) son exactas cuando se puede tocar.
+        /// Cuanto hay que reducir el desvio de esta especie para que en la zona no pase de 'zoneDetour'.
+        /// Los que se mueven poco lo conservan entero.
+        /// </summary>
+        private Vector2 ZoneWeight()
+        {
+            Vector2 widest = Vector2.zero;
+            for (int i = 0; i < 100; i++)
+            {
+                Vector2 offset = GetOffset(1f, i * 0.1f) * movement;
+                widest = Vector2.Max(widest, new Vector2(Mathf.Abs(offset.x), Mathf.Abs(offset.y)));
+            }
+            return new Vector2(Mathf.Min(1f, zoneDetour.x / Mathf.Max(0.001f, widest.x)),
+                Mathf.Min(1f, zoneDetour.y / Mathf.Max(0.001f, widest.y)));
+        }
+
+        // Al salir empieza recto y se va abriendo en este primer metro.
+        private const float StartDistance = 1f;
+
+        /// <summary>
+        /// 1 = desvio completo, 0 = el reducido de la zona de contacto. Cambia poco a poco antes de entrar en ella.
         /// </summary>
         private float DetourWeight()
         {
             const float convergeStart = 0.6f;
-            const float startDistance = 1f;
 
             float entryDistance = Mathf.Max(0.1f, approachDistance - zoneHalfDepth);
             float q = traveled / entryDistance;
 
             if (q >= 1f) return 0f;
-            if (q <= convergeStart) return Mathf.SmoothStep(0f, 1f, traveled / startDistance);
+            if (q <= convergeStart) return 1f;
 
             float t = (q - convergeStart) / (1f - convergeStart);
             return 1f - t * t * (3f - 2f * t);   // smoothstep

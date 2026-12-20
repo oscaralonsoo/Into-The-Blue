@@ -11,10 +11,16 @@ namespace IntoTheBlue
     public enum ObjectSide { Affected, LessAffected, Both }
     public enum DifficultyLevel { Gentle, Medium, Intense }
 
+    /// <summary>Auto = solo lo que el paciente todavia no ha visto.</summary>
+    public enum TutorialMode { Auto, Always, Never }
+
+    /// <summary>Tarjetas del tutorial, despues de las posturas que ya se practican al calibrar.</summary>
+    public enum TutorialTopic { TouchFish, TouchBubbles, School, BubbleRow, Shark, Jellyfish, Pause }
+
     [Serializable]
     public class GameConfig
     {
-        public const int CurrentVersion = 8;
+        public const int CurrentVersion = 9;
 
         public int version = CurrentVersion;
         public string patientId = "P-001";
@@ -31,6 +37,12 @@ namespace IntoTheBlue
 
         public List<string> enabledFishTypes = new List<string> { "sardine", "eel", "pufferfish", "angelfish", "clownfish" };
 
+        /// <summary>Lo que este paciente ya ha visto del tutorial (TutorialTopic).</summary>
+        public List<string> seenTutorial = new List<string>();
+
+        /// <summary>Dia de su ultima sesion, "2026-12-20". Vacio = ninguna.</summary>
+        public string lastPlayed = "";
+
         [Serializable]
         public class SessionSettings
         {
@@ -38,7 +50,7 @@ namespace IntoTheBlue
             public float missionSeconds = 60f;
             public bool restMandatory = true;
             public float restSeconds = 30f;
-            public bool practice = true;
+            public string tutorial = "auto";
             public bool voice = true;
         }
 
@@ -69,7 +81,7 @@ namespace IntoTheBlue
             /// <summary>Medusas que hay que evitar en cada mision, como mucho (modos B y C). 0 = ninguna.</summary>
             public int jellyfish = 1;
 
-            /// <summary>Bancos de peces en cada mision, como mucho (modos B y C). 0 = ninguno.</summary>
+            /// <summary>Bancos de peces (o filas de burbujas, en el modo A) en cada mision, como mucho. 0 = ninguno.</summary>
             public int schools = 1;
 
             public HeightPattern Pattern => ParseEnum(heightPattern, HeightPattern.Cycle);
@@ -210,6 +222,47 @@ namespace IntoTheBlue
         }
         public bool UsesBarOn(BodySide side) => UsesBars && side != FreeHand;
 
+        public TutorialMode Tutorial => ParseEnum(session.tutorial, TutorialMode.Auto);
+
+        /// <summary>
+        /// Lo que hay que ensenar en esta sesion. En automatico, solo lo que va a salir y el paciente no ha visto:
+        /// todo la primera vez, nada las siguientes, y solo lo nuevo si el terapeuta cambia de modo o anade algo.
+        /// Si hace mucho que no juega, se repite.
+        /// </summary>
+        public List<TutorialTopic> PendingTutorial()
+        {
+            const int forgetDays = 30;
+
+            List<TutorialTopic> topics = SessionTopics();
+            if (Tutorial == TutorialMode.Always) return topics;
+            if (Tutorial == TutorialMode.Never) return new List<TutorialTopic>();
+
+            bool forgotten = DateTime.TryParse(lastPlayed, out DateTime last) && (DateTime.Today - last).TotalDays > forgetDays;
+            if (!forgotten) topics.RemoveAll(topic => seenTutorial.Contains(topic.ToString()));
+            return topics;
+        }
+
+        /// <summary>El paciente ha terminado el tutorial: no se le vuelve a ensenar lo mismo.</summary>
+        public void MarkTutorialSeen(List<TutorialTopic> topics)
+        {
+            foreach (TutorialTopic topic in topics)
+                if (!seenTutorial.Contains(topic.ToString())) seenTutorial.Add(topic.ToString());
+            lastPlayed = DateTime.Today.ToString("yyyy-MM-dd");
+        }
+
+        private List<TutorialTopic> SessionTopics()
+        {
+            var topics = new List<TutorialTopic> { UsesBubbles ? TutorialTopic.TouchBubbles : TutorialTopic.TouchFish };
+            if (difficulty.schools > 0) topics.Add(UsesBubbles ? TutorialTopic.BubbleRow : TutorialTopic.School);
+            if (difficulty.sharks > 0) topics.Add(TutorialTopic.Shark);
+
+            // En el modo A las manos estan en las barras: ni medusas ni boton de pausa durante la mision.
+            if (UsesBubbles) return topics;
+            if (difficulty.jellyfish > 0) topics.Add(TutorialTopic.Jellyfish);
+            topics.Add(TutorialTopic.Pause);
+            return topics;
+        }
+
         public int MissionCount =>
             Mathf.Max(1, Mathf.RoundToInt(session.totalMinutes * 60f / session.missionSeconds));
 
@@ -258,6 +311,9 @@ namespace IntoTheBlue
             difficulty ??= new DifficultySettings();
             feedback ??= new FeedbackSettings();
             enabledFishTypes ??= new List<string>();
+            seenTutorial ??= new List<string>();
+            lastPlayed ??= string.Empty;
+            session.tutorial = Camel(Tutorial.ToString());
 
             mode = Camel(Mode.ToString());
             affectedSide = Camel(AffectedSide.ToString());

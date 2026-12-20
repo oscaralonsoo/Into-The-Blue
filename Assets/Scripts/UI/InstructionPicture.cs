@@ -36,6 +36,11 @@ namespace IntoTheBlue
         [SerializeField, Min(0.1f)] private float playScale = 0.85f;
         [SerializeField] private float playHeight = -330f;
 
+        [Header("Felicitaciones")]
+        [SerializeField, Min(0.05f)] private float bounceSeconds = 0.45f;
+
+        private bool bouncing;
+        private float cardScale = 1f;
         private string shownText;
         private Sprite[] frames;
         private float shownTime;
@@ -43,6 +48,8 @@ namespace IntoTheBlue
         private void LateUpdate()
         {
             if (text.text != shownText) Show(text.text);
+
+            if (bouncing) Bounce();
 
             bool visible = frames != null && frames.Length > 0;
             if (badge.activeSelf != visible) badge.SetActive(visible);
@@ -63,9 +70,19 @@ namespace IntoTheBlue
             bool small = line != null && line.duringPlay;
             bool hasPicture = frames != null && frames.Length > 0;
 
-            card.localScale = Vector3.one * (small ? playScale : scale);
+            cardScale = small ? playScale : scale;
+            card.localScale = Vector3.one * cardScale;
+            bouncing = line != null && line.praise;
             card.anchoredPosition = Vector2.up * (small ? playHeight : height);
             text.rectTransform.anchoredPosition = hasPicture ? Vector2.up * textBelow : Vector2.zero;
+        }
+
+        private void Bounce()
+        {
+            float t = Mathf.Clamp01((Time.unscaledTime - shownTime) / bounceSeconds);
+            float s = t - 1f;
+            card.localScale = Vector3.one * (cardScale * Mathf.LerpUnclamped(0.6f, 1f, 1f + 3.2f * s * s * s + 2.2f * s * s));
+            bouncing = t < 1f;
         }
 
         private float HoldProgress()

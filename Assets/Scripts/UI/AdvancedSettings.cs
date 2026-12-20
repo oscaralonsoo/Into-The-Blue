@@ -27,7 +27,10 @@ namespace IntoTheBlue
             { nameof(HeightPattern.Random), "A l'atzar" },
             { nameof(HeightPattern.Cycle), "Puja i baixa" },
             { nameof(HeightPattern.Fixed), "Fixa" },
-            { nameof(HeightPattern.Alternate), "Dalt i baix" }
+            { nameof(HeightPattern.Alternate), "Dalt i baix" },
+            { nameof(TutorialMode.Auto), "Automàtic" },
+            { nameof(TutorialMode.Always), "Sempre" },
+            { nameof(TutorialMode.Never), "Mai" }
         };
 
         public void Refresh()
@@ -56,8 +59,8 @@ namespace IntoTheBlue
                 d => config.session.restMandatory = !config.session.restMandatory);
             Add(c, "Durada del descans", () => $"{config.session.restSeconds:0} s",
                 d => Step(ref config.session.restSeconds, d, 5f, 5f, 300f));
-            Add(c, "Missió de prova", () => YesNo(config.session.practice),
-                d => config.session.practice = !config.session.practice);
+            Add(c, "Tutorial", () => names[config.Tutorial.ToString()],
+                d => config.session.tutorial = Cycle(config.Tutorial, d));
             Add(c, "Veu de les instruccions", () => YesNo(config.session.voice),
                 d => config.session.voice = !config.session.voice);
             Add(c, "Mapa", () => maps.DisplayName(config.map), ChangeMap);
@@ -98,9 +101,8 @@ namespace IntoTheBlue
                 () => config.difficulty.Pattern != HeightPattern.Fixed);
             Add(c, "Alçada fixa", () => Percent(config.difficulty.fixedHeight), ChangeFixedHeight,
                 () => config.difficulty.Pattern == HeightPattern.Fixed);
-            Add(c, "Bancs de peixos", () => config.difficulty.schools == 0 ? "Cap" : $"{config.difficulty.schools} per missió",
-                d => config.difficulty.schools = Mathf.Clamp(config.difficulty.schools + d, 0, 3),
-                () => !config.UsesBubbles);
+            AddSchools(c, "Bancs de peixos", () => !config.UsesBubbles);
+            AddSchools(c, "Files de bombolles", () => config.UsesBubbles);
             Add(c, "Taurons per esquivar", () => config.difficulty.sharks == 0 ? "Cap" : $"{config.difficulty.sharks} per missió",
                 d => config.difficulty.sharks = Mathf.Clamp(config.difficulty.sharks + d, 0, 3));
             Add(c, "Ajupir-se pel tauró", () => Percent(config.difficulty.sharkDepth),
@@ -114,6 +116,10 @@ namespace IntoTheBlue
             Add(c, "Efectes de so", () => Feedback(config.feedback.audio, config.feedback.audioIntensity),
                 d => ChangeFeedback(ref config.feedback.audio, ref config.feedback.audioIntensity, d));
         }
+
+        private void AddSchools(Transform column, string title, Func<bool> isVisible) =>
+            Add(column, title, () => config.difficulty.schools == 0 ? "Cap" : $"{config.difficulty.schools} per missió",
+                d => config.difficulty.schools = Mathf.Clamp(config.difficulty.schools + d, 0, 3), isVisible);
 
         /// <summary>Una sola especie o todas. Con una seleccion a medida en el JSON se muestran sus nombres.</summary>
         private string FishName()
