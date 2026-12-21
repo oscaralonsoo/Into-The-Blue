@@ -160,6 +160,9 @@ namespace IntoTheBlue.EditorTools
             while (property.Next(true))
             {
                 if (property.propertyType != SerializedPropertyType.ObjectReference) continue;
+                // Enlaces internos de Unity (de que prefab sale una instancia, a que objeto pertenece...):
+                // si se cambian, las instancias de prefab de la escena se rompen.
+                if (InternalProperties.Contains(property.propertyPath)) continue;
                 Object value = property.objectReferenceValue;
                 if (value == null || !EditorUtility.IsPersistent(value)) continue;
                 Object replacement = Replace(value, target);
@@ -172,6 +175,11 @@ namespace IntoTheBlue.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             return changed;
         }
+
+        private static readonly HashSet<string> InternalProperties = new HashSet<string>
+        {
+            "m_CorrespondingSourceObject", "m_PrefabInstance", "m_PrefabAsset", "m_GameObject", "m_Script", "m_Father"
+        };
 
         private static Object Replace(Object value, Object owner)
         {
