@@ -29,6 +29,8 @@ namespace IntoTheBlue
         [SerializeField, Min(0f)] private float exitDistance = 3f;
 
         [Header("Si roza al paciente")]
+        [Tooltip("Sin marcar, no reacciona al rozar: ni burbujas ni se aparta (escena de placeholders).")]
+        [SerializeField] private bool reactWhenGrazed = true;
         [SerializeField] private ParticleSystem bubbles;
         [SerializeField, Min(0)] private int bubbleCount = 30;
         [SerializeField, Min(0f)] private float rise = 1.1f;
@@ -111,7 +113,7 @@ namespace IntoTheBlue
         private void Resolve(bool dodged)
         {
             resolved = true;
-            if (!dodged) Graze();
+            if (!dodged && reactWhenGrazed) Graze();
             OnResolved?.Invoke(dodged);
         }
 

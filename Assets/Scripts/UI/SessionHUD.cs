@@ -13,6 +13,8 @@ namespace IntoTheBlue
         [SerializeField, Min(0f)] private float schoolMessageSeconds = 5f;
 
         [SerializeField, Min(0f)] private float praiseSeconds = 2.2f;
+        [Tooltip("Sin marcar, no hay textos del tiburon: ni aviso al venir ni felicitacion al esquivarlo (escena de placeholders).")]
+        [SerializeField] private bool sharkWarning = true;
 
         private const string SharkWarning = "Ajup-te!";
         private const string SchoolMessage = "Segueix-los!";
@@ -85,6 +87,7 @@ namespace IntoTheBlue
 
         private void ShowSharkWarning()
         {
+            if (!sharkWarning) return;
             CancelInvoke(nameof(Clear));
             Set(SharkWarning);
         }
@@ -100,6 +103,7 @@ namespace IntoTheBlue
         {
             // El aviso del tiburon es lo primero: no se tapa con nada.
             if (!manager.Config.feedback.visual || text.text == SharkWarning) return;
+            if (reason == PraiseReason.Shark && !sharkWarning) return;
             ShowFor(reason == PraiseReason.Shark ? SharkPraiseMessage : PraiseMessage, praiseSeconds);
         }
 

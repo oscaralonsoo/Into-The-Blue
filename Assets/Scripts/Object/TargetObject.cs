@@ -46,6 +46,10 @@ namespace IntoTheBlue
                  "Conserva su forma de nadar, pero siempre al alcance del paciente.")]
         [SerializeField] private Vector2 zoneDetour = new Vector2(0.18f, 0.1f);
 
+        [Tooltip("Marcado: nada siempre igual (sin variacion al azar) y no cambia su trayectoria al final: " +
+                 "ni reduce su desvio en la zona de contacto ni se aparta al pasar junto al paciente (escena de placeholders).")]
+        [SerializeField] private bool regularPath;
+
         [Tooltip("Segundos que tarda en desvanecerse si no se toca.")]
         [SerializeField, Min(0.1f)] private float missFadeSeconds = 1f;
 
@@ -158,7 +162,7 @@ namespace IntoTheBlue
             TargetHeight = targetHeight;
             TargetPoint = target;
             ReactionTime = -1f;
-            seed = sharedSeed ?? UnityEngine.Random.value;
+            seed = regularPath ? 0f : sharedSeed ?? UnityEngine.Random.value;
             basePosition = start;
             traveled = 0f;
             elapsed = 0f;
@@ -274,7 +278,7 @@ namespace IntoTheBlue
             float start = Mathf.SmoothStep(0f, 1f, traveled / StartDistance);
             Vector2 offset = GetOffset(progress, elapsed) * (movement * start);
             offset = Vector2.Scale(offset, Vector2.Lerp(zoneWeight * calmWeight, Vector2.one, weight));
-            offset.x += SideStep * Mathf.SmoothStep(0f, 1f, (traveled - approachDistance) / PatientDistance);
+            if (!regularPath) offset.x += SideStep * Mathf.SmoothStep(0f, 1f, (traveled - approachDistance) / PatientDistance);
             Vector3 position = basePosition + right * offset.x + Vector3.up * offset.y;
 
             if (State == ObjectState.Approaching)
@@ -322,6 +326,7 @@ namespace IntoTheBlue
         private float DetourWeight()
         {
             const float convergeStart = 0.6f;
+            if (regularPath) return 1f;
 
             float entryDistance = Mathf.Max(0.1f, approachDistance - zoneHalfDepth);
             float q = traveled / entryDistance;

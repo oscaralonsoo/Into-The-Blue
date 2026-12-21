@@ -13,6 +13,8 @@ namespace IntoTheBlue
         [SerializeField] private Bubble bubblePrefab;
         [SerializeField] private Shark sharkPrefab;
         [SerializeField] private Jellyfish jellyfishPrefab;
+        [Tooltip("Sin marcar, no sale ninguna medusa aunque la configuracion las pida (escena de placeholders).")]
+        [SerializeField] private bool jellyfishEnabled = true;
 
         [Header("Posicion respecto al paciente")]
         [SerializeField] private Transform head;
@@ -480,7 +482,7 @@ namespace IntoTheBlue
         }
 
         /// <summary>Medusas por mision. En el modo A no hay: las dos manos estan en las barras.</summary>
-        private int Jellies => config.UsesBubbles ? 0 : config.difficulty.jellyfish;
+        private int Jellies => !jellyfishEnabled || config.UsesBubbles ? 0 : config.difficulty.jellyfish;
 
         private bool HasTimeForJellyfish(float missionEnd, float nextShark) =>
             Time.time + jellyfishPrefab.Duration <= missionEnd
